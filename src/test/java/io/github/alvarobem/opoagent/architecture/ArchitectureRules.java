@@ -35,19 +35,19 @@ final class ArchitectureRules {
     }
 
     private static ArchRule domainDependsOnlyOnTheJdkAndDomain(String root) {
-        return classes().that().resideInAPackage(root + "..domain..")
+        return classes().that(describe("are in a domain layer", type -> isLayer(type, root, "domain")))
                 .should().onlyDependOnClassesThat(describe("belong to the JDK or a domain package",
-                        target -> isJdk(target) || isUnder(target, root) && hasSegment(target, "domain")
+                        target -> isJdk(target) || isLayer(target, root, "domain")
                                 || isUnder(target, root + ".shared")))
                 .allowEmptyShould(true);
     }
 
     private static ArchRule applicationDependsOnlyOnDomainAndPorts(String root) {
-        return classes().that().resideInAPackage(root + "..application..")
+        return classes().that(describe("are in an application layer", type -> isLayer(type, root, "application")))
                 .should().onlyDependOnClassesThat(describe("belong to the JDK, domain, application or shared",
                         target -> isJdk(target)
-                                || isUnder(target, root)
-                                && (hasSegment(target, "domain") || hasSegment(target, "application"))
+                                || isLayer(target, root, "domain")
+                                || isLayer(target, root, "application")
                                 || isUnder(target, root + ".shared")
                                 || ALLOWED_SPRING_IN_APPLICATION.contains(target.getName())))
                 .allowEmptyShould(true);
@@ -71,8 +71,8 @@ final class ArchitectureRules {
                             String other = module(target, root);
                             boolean foreign = !own.isEmpty() && !other.isEmpty()
                                     && !other.equals("shared") && !other.equals(own);
-                            boolean published = target.getPackageName().startsWith(root + "." + other + ".application.port.in")
-                                    || target.getPackageName().startsWith(root + "." + other + ".domain.event");
+                            boolean published = isUnder(target, root + "." + other + ".application.port.in")
+                                    || isUnder(target, root + "." + other + ".domain.event");
                             if (foreign && !published) {
                                 events.add(SimpleConditionEvent.violated(origin, dependency.getDescription()));
                             }
@@ -118,8 +118,10 @@ final class ArchitectureRules {
         return name.equals(packageName) || name.startsWith(packageName + ".");
     }
 
-    private static boolean hasSegment(JavaClass type, String segment) {
-        return ("." + type.getPackageName() + ".").contains("." + segment + ".");
+    /** The layer is the package right below the module: root.module.layer. */
+    private static boolean isLayer(JavaClass type, String root, String layer) {
+        String module = module(type, root);
+        return !module.isEmpty() && isUnder(type, root + "." + module + "." + layer);
     }
 
     private static String module(JavaClass type, String root) {
@@ -129,6 +131,7 @@ final class ArchitectureRules {
         }
         String rest = name.substring(root.length() + 1);
         int dot = rest.indexOf('.');
-        return dot < 0 ? rest : rest.substring(0, dot);
+        String module = dot < 0 ? rest : rest.substring(0, dot);
+        return module.equals("config") ? "" : module;
     }
 }

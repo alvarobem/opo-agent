@@ -21,6 +21,9 @@ class ArchitectureRulesCatchViolationsTests {
 
         assertThat(violations)
                 .anyMatch(detail -> detail.contains("LeakyDomain") && detail.contains("SomeAdapter"))
-                .anyMatch(detail -> detail.contains("ReachesIntoAnotherModule") && detail.contains("LeakyDomain"));
+                .anyMatch(detail -> detail.contains("ReachesIntoAnotherModule") && detail.contains("LeakyDomain"))
+                .anyMatch(detail -> detail.contains("UsesLookalikePackages") && detail.contains("Secret"))
+                .anyMatch(detail -> detail.contains("UsesLookalikePackages") && detail.contains("Store"))
+                .anyMatch(detail -> detail.contains("UsesAdapterDomain") && detail.contains("Row"));
     }
 }
