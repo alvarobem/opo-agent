@@ -10,7 +10,7 @@ Phase 0 covers no RF or CU; it enables all of them. Stories are in execution ord
 | 2 | P0-02 | Spike: LLM provider | - | - | done |
 | 3 | P0-03 | First model call: "hola" | P0-01, P0-02 | Q4, Q5 | done |
 | 4 | P0-04 | PostgreSQL with pgvector in Compose | P0-01 | - | done |
-| 5 | P0-05 | Deployed "hola" | P0-03, P0-04 | Q4, Q5, Q6, Q7 | todo |
+| 5 | P0-05 | "Hola" through Docker Compose | P0-03, P0-04 | - | todo |
 
 P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
 
@@ -19,7 +19,7 @@ P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
 | Decision | Blocks in phase 0 |
 |---|---|
 | LLM provider and model | P0-03, and P0-05 through it. P0-02 gathers the facts to decide |
-| Deployment target | P0-05 only |
+| Deployment target | Nothing: deferred (Q6), phase 0 runs on Docker Compose locally |
 | Exam and syllabus | Nothing |
 | Web UI | Nothing, unless you want "hola" to be answered through the web (Q5) |
 
@@ -85,18 +85,17 @@ P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
 - **Depends on:** P0-01
 - **Status:** done
 
-## P0-05: Deployed "hola"
+## P0-05: "Hola" through Docker Compose
 
-- **Value:** the app runs where you will use it; phase 0 is closed.
+- **Value:** the whole stack runs from containers with one command; phase 0 is closed.
 - **Covers:** none (§14)
+- **Scope decision (2026-12-23):** there is no remote target yet. "Deployed" means `docker compose` on the developer's machine. The remote target (Q6) is deferred and no remote deploy work belongs to phase 0.
 - **Acceptance criteria:**
-  - `docker compose up -d` on the chosen target runs `app` and `postgres`.
-  - The deployed app answers "hola" from the real model through the channel chosen in Q5.
-  - The image runs on the target's CPU architecture (Oracle Always Free is ARM).
-  - Secrets are provided on the target, not stored in the repository or image.
-  - The services come back after a host restart.
-  - The deploy steps are written down and have been followed once from a clean state.
-- **Before starting:** if Q6 is Oracle, check in the first hour that your region has capacity and what the current limits are.
+  - `docker compose --profile deploy up -d` runs `app` and `postgres` from a clean state.
+  - The containerized app answers "hola" from the real model through the channel chosen in Q5 (the app log).
+  - Secrets come from `.env`, not from the repository or the image.
+  - The services come back after the container runtime restarts.
+  - The steps are written down and have been followed once from a clean state.
 - **AI concept:** plumbing
 - **Who writes the key code:** AI (developer provides access to the target and the secrets)
 - **Depends on:** P0-03, P0-04
