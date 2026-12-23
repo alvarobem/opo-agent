@@ -40,8 +40,8 @@ No calendar dates: weekly hours are not known yet (see open questions).
 | Q3 | What base Java package? | P0-01 |
 | Q4 | LLM provider and model (§18) | P0-03, P0-05 |
 | Q5 | Which channel answers "hola" in phase 0? The Telegram bot is listed in the §15.1 backlog after the chat, and web UI is undecided. Proposal: a startup smoke call whose reply is read in the app log (no open ports, no new channel). **Decided 2026-12-23: accepted for now.** | P0-03, P0-05 |
-| Q6 | Deployment target (§18): home mini PC with Tailscale, or Oracle Always Free | P0-05 |
-| Q7 | Is a manual `docker compose` deploy enough, or does "CI/CD" (§10.1) require automated deployment in phase 0? | P0-05 |
+| Q6 | Deployment target (§18): home mini PC with Tailscale, or Oracle Always Free. **Deferred 2026-12-23:** phase 0 runs on Docker Compose locally. Leaning to the home mini PC (0 €, long polling needs no open ports); Oracle Always Free limits were reported halved in 2026 and idle instances may be reclaimed, so re-check before choosing it. Needs: does a machine that can stay on 24/7 exist, and its CPU architecture. | Nothing in phase 0 |
+| Q7 | Is a manual `docker compose` deploy enough, or does "CI/CD" (§10.1) require automated deployment in phase 0? **Decided 2026-12-23:** manual Compose is enough. | Nothing |
 | Q8 | Exam and syllabus (§18). The three common laws (§2) are enough to start. | Nothing in phase 0 or phase 1 ingestion |
 | Q9 | Web UI besides Telegram (§18). §2.2 already mentions "a minimal web". | Nothing in phase 0 |
 | Q10 | §12, §13 and §17 require evals, traces and a daily database backup, but §15 assigns no phase to traces, the eval panel or backups. | Nothing in phase 0; decide when detailing phase 1 |
