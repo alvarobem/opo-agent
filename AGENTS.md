@@ -167,7 +167,8 @@ Requires JDK 25 (`sdk env`). Maven uses `.mvn/settings.xml` (Central only). Keep
 ```bash
 ./mvnw verify          # build, tests, architecture
 ./mvnw spring-boot:run
-docker compose up -d   # app + postgres; needs DB_PASSWORD in .env (DB_PORT optional)
+docker compose up -d                    # postgres only; spring-boot:run also starts it by itself
+docker compose --profile deploy up -d   # postgres + app; needs DB_PASSWORD in .env (DB_PORT optional)
 ```
 
 Tests need Docker (Testcontainers). With Rancher Desktop, enable administrative access (sudo prompt) so it creates `/var/run/docker.sock`; without it Testcontainers fails with "Could not find a valid Docker environment".
