@@ -1,0 +1,103 @@
+# Phase 0: Base
+
+**Exit criterion:** a deployed app answers "hola" (`PRODUCT.md` §15).
+
+Phase 0 covers no RF or CU; it enables all of them. Stories are in execution order. Question numbers (Q) refer to [roadmap.md](roadmap.md).
+
+| Order | ID | Title | Depends on | Blocked by | Status |
+|---|---|---|---|---|---|
+| 1 | P0-01 | Walking skeleton with CI | - | Q2, Q3 | todo |
+| 2 | P0-02 | Spike: LLM provider | - | - | todo |
+| 3 | P0-03 | First model call: "hola" | P0-01, P0-02 | Q4, Q5 | todo |
+| 4 | P0-04 | PostgreSQL with pgvector in Compose | P0-01 | - | todo |
+| 5 | P0-05 | Deployed "hola" | P0-03, P0-04 | Q4, Q5, Q6, Q7 | todo |
+
+P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
+
+## Open decisions from `PRODUCT.md` §18
+
+| Decision | Blocks in phase 0 |
+|---|---|
+| LLM provider and model | P0-03, and P0-05 through it. P0-02 gathers the facts to decide |
+| Deployment target | P0-05 only |
+| Exam and syllabus | Nothing |
+| Web UI | Nothing, unless you want "hola" to be answered through the web (Q5) |
+
+## P0-01: Walking skeleton with CI
+
+- **Value:** you can build, test and run the app, and every push is checked.
+- **Covers:** none (backlog §15.1 item 1)
+- **Acceptance criteria:**
+  - The folder is a git repository with a remote on GitHub.
+  - JDK 25 is installed (the machine currently has Java 21) and the build requires it.
+  - `./mvnw verify` passes with Spring Boot 4.2.x and the Spring AI 2.1.1+ BOM, with no per-dependency version pins.
+  - The application starts locally without database or API key.
+  - ArchUnit tests enforce the `AGENTS.md` dependency rules; a deliberate violation makes the build fail (rules must tolerate packages that are still empty).
+  - A GitHub Actions workflow runs `./mvnw verify` on push and pull request, and one run is green.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI
+- **Depends on:** nothing
+- **Status:** todo
+
+## P0-02: Spike: LLM provider
+
+- **Question to answer:** which free-tier provider and model (starting with Groq and Mistral, per §10.1) should v1 use?
+- **Time box:** one session.
+- **Value:** you choose the provider with current facts.
+- **Covers:** none (§13 cost and privacy, §16 quota risk)
+- **Acceptance criteria:**
+  - A short comparison in `docs/plan/spike-llm-provider.md` with source and date for each fact: quotas and rate limits, terms of use (including EEA users and use of submitted data), and support through Spring AI 2.1.1 for tool calling, structured output, finish reason and token usage.
+  - Differences from how Claude does the same are noted.
+  - The developer records the decision. Gemini's paid-service condition for EEA users (§10.1) is taken into account.
+- **AI concept:** cost, quotas and rate limits of model calls (no direct CCAR-F task)
+- **Who writes the key code:** no production code; AI gathers facts, developer decides
+- **Depends on:** nothing
+- **Status:** todo
+
+## P0-03: First model call: "hola"
+
+- **Value:** you run the app locally, see a real model reply, and know what a call returns and costs.
+- **Covers:** none (§10 LLM provider, phase 0 "LLM connection")
+- **Acceptance criteria:**
+  - Running locally with the API key in an environment variable, the model's reply to "hola" is visible through the channel chosen in Q5.
+  - Finish reason, input and output tokens, and latency of the call are visible.
+  - Provider and model are changed by configuration only (another provider may also need its starter dependency; record what P0-02 found).
+  - `./mvnw verify` passes with a stubbed model and no API key; CI never calls a real LLM.
+  - No secret is in the repository and no personal data is sent.
+  - Developer's note in `docs/learning/model-call.md`.
+- **AI concept:** anatomy of a model call, with finish reason as the basis of loop control: CCAR-F 1.1
+- **Who writes the key code:** developer (the model call and reading its metadata); AI does wiring and the failing test
+- **Depends on:** P0-01, P0-02
+- **Status:** todo
+
+## P0-04: PostgreSQL with pgvector in Compose
+
+- **Value:** you start the app and its database with one command.
+- **Covers:** none (backlog §15.1 item 2; prepares RF01)
+- **Acceptance criteria:**
+  - `docker compose up -d` starts two services, `app` and `postgres` (§14), and the app log shows a successful connection.
+  - Flyway applies a first migration that enables pgvector; restarting does not re-apply it.
+  - A Testcontainers test against real pgvector passes locally and in CI.
+  - Database data survives a container restart.
+  - Credentials come from the environment, not from the repository.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI
+- **Depends on:** P0-01
+- **Status:** todo
+
+## P0-05: Deployed "hola"
+
+- **Value:** the app runs where you will use it; phase 0 is closed.
+- **Covers:** none (§14)
+- **Acceptance criteria:**
+  - `docker compose up -d` on the chosen target runs `app` and `postgres`.
+  - The deployed app answers "hola" from the real model through the channel chosen in Q5.
+  - The image runs on the target's CPU architecture (Oracle Always Free is ARM).
+  - Secrets are provided on the target, not stored in the repository or image.
+  - The services come back after a host restart.
+  - The deploy steps are written down and have been followed once from a clean state.
+- **Before starting:** if Q6 is Oracle, check in the first hour that your region has capacity and what the current limits are.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI (developer provides access to the target and the secrets)
+- **Depends on:** P0-03, P0-04
+- **Status:** todo

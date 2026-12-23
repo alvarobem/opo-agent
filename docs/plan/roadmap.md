@@ -1,0 +1,48 @@
+# Roadmap
+
+Source: `PRODUCT.md` §15. MVP = phases 0, 1, 2. A phase does not start until the previous one is in use.
+
+No calendar dates: weekly hours are not known yet (see open questions).
+
+| Phase | Goal | Covers | Exit criterion | Status |
+|---|---|---|---|---|
+| 0. Base | Repo, CI, Compose, LLM connection | Enabling work | A deployed app answers "hola" | todo ([phase-0.md](phase-0.md)) |
+| 1. Corpus and chat | Ask questions and get cited answers | RF01, RF02, CU1 | Retrieval measured over 50 questions | todo |
+| 2. Questions | Take verified tests | RF03-RF06, CU2 | Full test from Telegram | todo |
+| 3. Memory | Review failed questions | RF07, CU4 | Daily review session | todo |
+| 4. Watch | React to BOE changes | RF08-RF10, CU5, CU6 | A simulated change retires the right questions | todo |
+| 5. MCP | Use it from other clients | RF12, RF13, CU8 | Usable from an external client | todo |
+| 6. Extras | Optional | RF11, RF14, CU7, Spring AI Agent | As desired | todo |
+
+## Epics for later phases
+
+- Phase 1: thin cited chat over a few hand-loaded articles (first, so learning does not wait for ingestion)
+- Phase 1: BOE client and XML parser, idempotent ingestion of the three initial norms
+- Phase 1: local embeddings, exact, vector and text search with fusion
+- Phase 1: chat with citations and abstention, restricted Telegram bot
+- Phase 1: 50-question dataset and retrieval eval
+- Phase 2: question generation and code checks
+- Phase 2: independent verifier and retries
+- Phase 2: tests, grading and question flagging
+- Phase 3: spaced repetition
+- Phase 4: change audit, BOE watcher, query on a date
+- Phase 5: MCP server, MCP calendar client with confirmation
+- Phase 6: study plan, oral mock exam, Spring AI Agent experiment
+
+`PRODUCT.md` §3 also lists CU3 (timed mock exam), which no phase or RF covers (see open questions).
+
+## Open questions
+
+| # | Question | Blocks |
+|---|---|---|
+| Q1 | How many hours per week will you dedicate? | No story; blocks any date estimate |
+| Q2 | Is there a GitHub repository, or should one be created (public or private)? | P0-01 (CI) |
+| Q3 | What base Java package? | P0-01 |
+| Q4 | LLM provider and model (§18) | P0-03, P0-05 |
+| Q5 | Which channel answers "hola" in phase 0? The Telegram bot is listed in the §15.1 backlog after the chat, and web UI is undecided. Proposal: a startup smoke call whose reply is read in the app log (no open ports, no new channel). | P0-03, P0-05 |
+| Q6 | Deployment target (§18): home mini PC with Tailscale, or Oracle Always Free | P0-05 |
+| Q7 | Is a manual `docker compose` deploy enough, or does "CI/CD" (§10.1) require automated deployment in phase 0? | P0-05 |
+| Q8 | Exam and syllabus (§18). The three common laws (§2) are enough to start. | Nothing in phase 0 or phase 1 ingestion |
+| Q9 | Web UI besides Telegram (§18). §2.2 already mentions "a minimal web". | Nothing in phase 0 |
+| Q10 | §12, §13 and §17 require evals, traces and a daily database backup, but §15 assigns no phase to traces, the eval panel or backups. | Nothing in phase 0; decide when detailing phase 1 |
+| Q11 | CU3 (timed mock exam with penalty) has no RF and no phase. | Nothing in phase 0; decide before detailing phase 2 |

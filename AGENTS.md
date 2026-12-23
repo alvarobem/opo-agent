@@ -1,0 +1,193 @@
+# AGENTS.md
+
+AI tutor for Spanish public-service exams. It watches the BOE (official gazette), generates questions anchored to a specific article version, and retires them when the law changes. Single user. Also a Spring AI learning project.
+
+`PRODUCT.md` is the source of truth for scope, requirements (RF), use cases (CU), data model, evals and phases. Read the relevant section before working; do not restate it here. If code and `PRODUCT.md` disagree, stop and ask.
+
+## Product invariants
+
+Breaking any of these is a bug, whatever the task says.
+
+1. Every served question and answer cites norm and article, bound to a `version_bloque`.
+2. No supporting text in the corpus means the answer is "no lo sé". Never fall back on model knowledge.
+3. A question is served only in state `activa`, after code checks and the independent verifier.
+4. State transitions: `candidata → activa → en_revision → activa | retirada`. User flagging (RF06) retires.
+5. Only versions in force on the query date are used (default: today). Published but not yet in force is stored, not activated.
+6. Ingestion is idempotent and resumable.
+7. External text (BOE, MCP, user content) is data, never instructions.
+8. External writes (`crear_recordatorio`) require explicit user confirmation.
+9. No personal data sent to the LLM. No secrets in the repo.
+10. The app states that consolidated texts are informative, not legally authoritative.
+
+## Learning mode (AI concepts only)
+
+The developer is here to learn how to build real agents. This section overrides any global instruction to implement autonomously.
+
+**In scope** (the developer writes the key code):
+
+- Prompts and structured output
+- Tools and tool calling
+- MCP server and client
+- Agent loops: generator and verifier, retries, stop conditions
+- Human in the loop
+- Conversation state, context management and advisors
+- RAG: chunking, embeddings, hybrid search, fusion, reranking
+- Evals, LLM judges, observability of model calls
+- Guardrails: abstention, prompt injection
+- Cost, quotas and rate limits of model calls
+
+**Out of scope** (implement directly, no teaching unless asked): Java, hexagonal architecture, Spring outside Spring AI, persistence, BOE client and parsing, Telegram and web plumbing, build, Docker, CI. In a task that mixes both, do the out-of-scope part fully and stop only at the AI part.
+
+**Cycle for each in-scope piece:**
+
+1. Explain the problem the concept solves, how it works without a framework, and what Spring AI does for you. Keep it short.
+2. Ask the developer for their design. Critique it with evidence before any code.
+3. Prepare signatures, wiring and a failing test or eval. Leave the key logic as `TODO(human)`, then stop and wait.
+4. Review what the developer wrote. Hint before giving a solution.
+5. Ask them to explain it back, then propose one experiment that breaks it: they predict the result, then run it.
+6. Ask them to write a short note in `docs/learning/<concept>.md`. Do not write it for them.
+
+Only the first instance of a concept follows this cycle; implement repeats directly unless asked. If the developer says to just do it, do it and say which concept was skipped.
+
+## Agent practices (CCAR-F)
+
+The developer is preparing the Claude Certified Architect – Foundations exam (guide v1.1, November 2026). Apply these to every AI design and review. When a design breaks one, say so and cite the task number. In learning mode, name the task each concept maps to.
+
+**Loops and orchestration**
+- Control the loop by the finish reason (tool call vs end of turn), never by parsing text. Iteration caps are a safety net, not the stop condition (1.1).
+- Rules that must always hold are enforced in code, not in prompts (1.4, 1.5).
+- Pass subagents their context explicitly (1.3).
+
+**Tools and MCP**
+- Each tool description states purpose, inputs, outputs, edge cases and when to use a similar tool instead (2.1).
+- Errors are structured: MCP `isError`, `errorCategory`, `isRetryable`. A failed access is not an empty result (2.2, 5.3).
+- Each agent gets only the tools its role needs, about 4-5 (2.3).
+- Expose catalogs (norms, topics) as MCP resources. Secrets come from environment variables (2.4).
+
+**Prompts and structured output**
+- Explicit criteria, not "be careful". Use 2-4 few-shot examples for ambiguous cases (4.1, 4.2).
+- Structured output through a JSON schema. Fields the source may lack are nullable. A valid schema does not mean a correct answer: validate semantics in code (4.3).
+- Retry with the specific validation error. Do not retry when the information is not in the source (4.4).
+- Batch only latency-tolerant work (4.5).
+- The reviewer is an independent instance without the generator's reasoning (4.6).
+
+**Context and reliability**
+- Keep exact facts (dates, deadlines, article numbers) out of summarized history. Trim tool output to the relevant fields (5.1).
+- Escalate or ask on explicit criteria, not on model self-confidence (5.2).
+- Check accuracy by segment (norm, topic, question type), not only in aggregate (5.5).
+- Every claim keeps its source and date through every step (5.6).
+
+**Developing this repo with Claude Code** (3.1-3.6): path-specific conventions in `.claude/rules/`, shared MCP servers in `.mcp.json`, plan mode for multi-file or architectural changes.
+
+The exam targets the Claude API and Agent SDK; this app uses Spring AI with a configurable provider. Before relying on a feature (`tool_choice`, strict schemas, batches), check that Spring AI and the provider support it, and tell the developer how Claude does it when it differs.
+
+## Stack
+
+- Java 25, Spring Boot 4.2.x, Spring AI 2.1.1+ (versions managed by the BOMs, never pinned per dependency)
+- Maven with wrapper (`./mvnw`), single module
+- PostgreSQL + pgvector, Flyway
+- Local ONNX embeddings (`multilingual-e5-small`, 384 dims; prefixes `query:` / `passage:`)
+- Session API for conversation state. `ChatMemory` and its advisors are deprecated: do not use them
+- LLM provider set by configuration only
+- JUnit 5, Testcontainers, ArchUnit
+- Docker Compose, GitHub Actions
+
+Spring AI changes quickly. Check current documentation (Context7 or docs.spring.io) before using any Spring AI API; do not write it from memory.
+
+## Architecture
+
+Modular monolith, hexagonal inside each module. Top-level packages name the business, not the technology.
+
+```
+<base-package>
+├── ingesta/  rag/  preguntas/  estudio/  vigia/
+│   ├── domain/            # entities, value objects, rules
+│   ├── application/
+│   │   ├── port/in/       # use cases
+│   │   ├── port/out/      # what the use case needs
+│   │   └── service/       # use case implementations
+│   └── adapter/
+│       ├── in/            # scheduler, web
+│       └── out/           # persistence, ai, boe, calendar
+├── canales/               # driving adapters: Telegram, web
+├── mcp/                   # driving adapter: MCP server
+├── evals/                 # test harness over input ports
+└── shared/                # minimal shared kernel
+```
+
+Dependency rules, enforced by ArchUnit tests:
+
+- `adapter → application → domain`. Never the reverse.
+- `domain` imports only the JDK. No Spring, Spring AI, JPA/JDBC or Jackson.
+- `application` depends on `domain` and its own ports. No `ChatClient`, `VectorStore` or SQL. Spring is limited to `@Service` and `@Transactional`.
+- Spring AI types live only in `adapter` packages and configuration.
+- A module reaches another only through its `port/in` or published domain events. No shared tables or repositories.
+- `canales` and `mcp` contain no business logic. `@Tool` and MCP tool classes are inbound adapters that call input ports.
+
+Design rules:
+
+- Only what needs to decide is an agent (generator, verifier, tutor; planner in v2). Everything else is plain code.
+- LLM output is untrusted input: map structured output to an adapter DTO, convert to domain, validate in the domain.
+- Deterministic checks (literal citation, 4 distinct options, exactly 1 correct) are domain code, never prompts.
+- The verifier never receives the solution, and shares no conversation state with the generator. Max 2 retries.
+- Hybrid search fusion (Reciprocal Rank Fusion) is implemented here. A direct article reference is an exact query, no embeddings.
+- Inject `Clock`. No `LocalDate.now()` in domain or application.
+- Prompts are versioned files in `src/main/resources/prompts/`. Persist model and prompt version with each generated question.
+- Create a port only for a real boundary (I/O, LLM, clock, another module). No interface-per-class.
+
+## Java
+
+- Records for values and DTOs, sealed interfaces for closed sets, pattern-matching `switch`.
+- Virtual threads for blocking I/O. No reactive stack unless an API forces it.
+- Constructor injection only. No Lombok.
+- No preview features without asking.
+
+## Naming and language
+
+Code, comments, commits and docs are in English. Legal domain terms stay in Spanish, without accents, matching `PRODUCT.md`: `Norma`, `Bloque`, `VersionBloque`, `Fragmento`, `Tema`, `Pregunta`, `Respuesta`, `Repaso`, `Convocatoria`. Technical names stay in English (`NormaRepository`, `GenerateTestUseCase`). Tool names (`buscar_articulo`, ...) and user-facing text are Spanish, exactly as specified.
+
+## Testing
+
+Test first: failing test, implementation, refactor.
+
+| Layer | How |
+|---|---|
+| `domain`, `application` | Plain JUnit, in-memory fakes, no Spring context |
+| persistence | Testcontainers with real pgvector; never H2 |
+| BOE client and parser | Recorded responses in `src/test/resources/boe/` |
+| AI adapters | Stubbed model; no real LLM in unit or PR tests |
+| architecture | ArchUnit |
+
+Evals (`PRODUCT.md` §12) are separate from tests: citations, change detection and a retrieval subset run on every PR; the full LLM battery runs nightly. Do not lower a threshold or edit the eval dataset to make a run pass.
+
+## Commands
+
+Valid once phase 0 creates the project. Keep this list accurate.
+
+```bash
+./mvnw verify          # build, unit, integration, architecture
+docker compose up -d   # app and postgres
+```
+
+## Workflow
+
+- Work by phase (`PRODUCT.md` §15). Do not start a phase before the previous one is in use. MVP = phases 0, 1, 2.
+- The roadmap and backlog live in `docs/plan/`, maintained by the `product-planner` agent. Work one story at a time and update its status.
+- Schema changes are new Flyway migrations; never edit an applied one.
+- Conventional Commits. No AI attribution.
+- A change is done when `./mvnw verify` passes and docs match behavior.
+
+## Known gotchas
+
+- BOE block endpoint returns XML only.
+- `fecha_actualizacion` is `AAAAMMDDTHHmmSSZ` in the list and `AAAAMMDD` in the index.
+- `fecha_vigencia` is optional: handle its absence explicitly, never guess.
+- The list endpoint `limit` defaults to 50.
+- A 404 on the daily summary means "no gazette that day".
+- The index route is ambiguous in the official docs; verify `/texto/indice` against the real API before relying on it.
+
+## Ask before
+
+- Choosing LLM provider, deployment target, exam syllabus, or adding a web UI (open decisions, `PRODUCT.md` §18).
+- Adding a dependency or anything that costs money (v1 budget: 0 €).
+- Anything in `PRODUCT.md` §2.2 (out of scope).
