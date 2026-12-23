@@ -6,7 +6,7 @@ Phase 0 covers no RF or CU; it enables all of them. Stories are in execution ord
 
 | Order | ID | Title | Depends on | Blocked by | Status |
 |---|---|---|---|---|---|
-| 1 | P0-01 | Walking skeleton with CI | - | Q2, Q3 | todo |
+| 1 | P0-01 | Walking skeleton with CI | - | Q2, Q3 | doing |
 | 2 | P0-02 | Spike: LLM provider | - | - | todo |
 | 3 | P0-03 | First model call: "hola" | P0-01, P0-02 | Q4, Q5 | todo |
 | 4 | P0-04 | PostgreSQL with pgvector in Compose | P0-01 | - | todo |
