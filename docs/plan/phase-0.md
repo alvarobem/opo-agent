@@ -9,7 +9,7 @@ Phase 0 covers no RF or CU; it enables all of them. Stories are in execution ord
 | 1 | P0-01 | Walking skeleton with CI | - | Q2, Q3 | done |
 | 2 | P0-02 | Spike: LLM provider | - | - | done |
 | 3 | P0-03 | First model call: "hola" | P0-01, P0-02 | Q4, Q5 | done |
-| 4 | P0-04 | PostgreSQL with pgvector in Compose | P0-01 | - | todo |
+| 4 | P0-04 | PostgreSQL with pgvector in Compose | P0-01 | - | done |
 | 5 | P0-05 | Deployed "hola" | P0-03, P0-04 | Q4, Q5, Q6, Q7 | todo |
 
 P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
@@ -83,7 +83,7 @@ P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P0-01
-- **Status:** todo
+- **Status:** done
 
 ## P0-05: Deployed "hola"
 

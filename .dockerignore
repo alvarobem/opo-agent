@@ -1,0 +1,8 @@
+.git
+.idea
+.claude
+.atl
+.env
+.env.*
+target
+docs

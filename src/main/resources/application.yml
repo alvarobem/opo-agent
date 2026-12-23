@@ -1,9 +1,15 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: opo-agent
   threads:
     virtual:
       enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/opo}
+    username: ${DB_USER:opo}
+    password: ${DB_PASSWORD:}
   ai:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}

@@ -1,0 +1,41 @@
+services:
+  postgres:
+    # Keep the image tag in sync with PostgresTestConfiguration.IMAGE
+    image: pgvector/pgvector:pg17
+    labels:
+      # Spring Boot matches Postgres by image name and does not recognize pgvector/pgvector
+      org.springframework.boot.service-connection: postgres
+    environment:
+      POSTGRES_DB: opo
+      POSTGRES_USER: ${DB_USER:-opo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Empty DB_PORT means Docker picks a free host port; Spring Boot reads it back
+      - "127.0.0.1:${DB_PORT:-}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    # Only started with `docker compose --profile deploy up`; local dev runs the app from Maven
+    profiles: ["deploy"]
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # No web server yet, so keep the JVM alive after startup
+      SPRING_MAIN_KEEP_ALIVE: "true"
+      DB_URL: jdbc:postgresql://postgres:5432/opo
+      DB_USER: ${DB_USER:-opo}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    restart: unless-stopped
+
+volumes:
+  pgdata:
