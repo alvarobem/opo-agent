@@ -7,3 +7,6 @@ target/
 .codegraph/
 .DS_Store
 .atl/
+
+# Personal learning notes
+docs/learning/

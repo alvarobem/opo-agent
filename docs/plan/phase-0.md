@@ -8,7 +8,7 @@ Phase 0 covers no RF or CU; it enables all of them. Stories are in execution ord
 |---|---|---|---|---|---|
 | 1 | P0-01 | Walking skeleton with CI | - | Q2, Q3 | done |
 | 2 | P0-02 | Spike: LLM provider | - | - | done |
-| 3 | P0-03 | First model call: "hola" | P0-01, P0-02 | Q4, Q5 | todo |
+| 3 | P0-03 | First model call: "hola" | P0-01, P0-02 | Q4, Q5 | done |
 | 4 | P0-04 | PostgreSQL with pgvector in Compose | P0-01 | - | todo |
 | 5 | P0-05 | Deployed "hola" | P0-03, P0-04 | Q4, Q5, Q6, Q7 | todo |
 
@@ -68,7 +68,7 @@ P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
 - **AI concept:** anatomy of a model call, with finish reason as the basis of loop control: CCAR-F 1.1
 - **Who writes the key code:** developer (the model call and reading its metadata); AI does wiring and the failing test
 - **Depends on:** P0-01, P0-02
-- **Status:** todo
+- **Status:** done. Q5 decided: a startup smoke call logs the reply (`opo.smoke.hola.enabled=true`). Verified on 2026-12-23 against `claude-haiku-5-5`: `END_TURN` and `MAX_TOKENS` (with `max-tokens=5`) map to known reasons; `TOOL_USE` and `REFUSAL` are not yet observed. To switch provider: replace the `spring-ai-starter-model-anthropic` dependency with the provider's starter and set its `spring.ai.<provider>.*` properties; the port and the use case do not change, only the adapter's finish reason mapping may need new values.
 
 ## P0-04: PostgreSQL with pgvector in Compose
 
