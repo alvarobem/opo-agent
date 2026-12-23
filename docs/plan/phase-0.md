@@ -37,7 +37,7 @@ P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** nothing
-- **Status:** todo
+- **Status:** doing
 
 ## P0-02: Spike: LLM provider
 
