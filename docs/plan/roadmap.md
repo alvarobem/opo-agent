@@ -39,7 +39,7 @@ No calendar dates: weekly hours are not known yet (see open questions).
 | Q2 | Is there a GitHub repository, or should one be created (public or private)? | P0-01 (CI) |
 | Q3 | What base Java package? | P0-01 |
 | Q4 | LLM provider and model (§18) | P0-03, P0-05 |
-| Q5 | Which channel answers "hola" in phase 0? The Telegram bot is listed in the §15.1 backlog after the chat, and web UI is undecided. Proposal: a startup smoke call whose reply is read in the app log (no open ports, no new channel). | P0-03, P0-05 |
+| Q5 | Which channel answers "hola" in phase 0? The Telegram bot is listed in the §15.1 backlog after the chat, and web UI is undecided. Proposal: a startup smoke call whose reply is read in the app log (no open ports, no new channel). **Decided 2026-12-23: accepted for now.** | P0-03, P0-05 |
 | Q6 | Deployment target (§18): home mini PC with Tailscale, or Oracle Always Free | P0-05 |
 | Q7 | Is a manual `docker compose` deploy enough, or does "CI/CD" (§10.1) require automated deployment in phase 0? | P0-05 |
 | Q8 | Exam and syllabus (§18). The three common laws (§2) are enough to start. | Nothing in phase 0 or phase 1 ingestion |
