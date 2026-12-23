@@ -4,3 +4,12 @@ spring:
   threads:
     virtual:
       enabled: true
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        model: claude-haiku-5-5
+opo:
+  smoke:
+    hola:
+      enabled: false
