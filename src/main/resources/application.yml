@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: opo-agent
+  threads:
+    virtual:
+      enabled: true

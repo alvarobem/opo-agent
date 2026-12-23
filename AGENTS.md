@@ -162,11 +162,11 @@ Evals (`PRODUCT.md` §12) are separate from tests: citations, change detection a
 
 ## Commands
 
-Valid once phase 0 creates the project. Keep this list accurate.
+Requires JDK 25 (`sdk env`). Maven uses `.mvn/settings.xml` (Central only). Keep this list accurate.
 
 ```bash
-./mvnw verify          # build, unit, integration, architecture
-docker compose up -d   # app and postgres
+./mvnw verify          # build, tests, architecture
+./mvnw spring-boot:run
 ```
 
 ## Workflow
