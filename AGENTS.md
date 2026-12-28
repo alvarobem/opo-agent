@@ -88,6 +88,7 @@ The exam targets the Claude API and Agent SDK; this app uses Spring AI with a co
 - PostgreSQL + pgvector, Flyway
 - Local ONNX embeddings (`multilingual-e5-small`, 384 dims; prefixes `query:` / `passage:`)
 - Session API for conversation state. `ChatMemory` and its advisors are deprecated: do not use them
+- HTTP clients are declarative: an `@HttpExchange` interface built with `HttpServiceProxyFactory` and `RestClientAdapter` over Spring's `RestClient` (`spring-boot-starter-restclient`). No hand-written HTTP calls, no extra HTTP library
 - LLM provider set by configuration only
 - JUnit 5, Testcontainers, ArchUnit
 - Docker Compose, GitHub Actions
@@ -131,6 +132,8 @@ Design rules:
 - Only what needs to decide is an agent (generator, verifier, tutor; planner in v2). Everything else is plain code.
 - Input ports take `Command`/`Query` and return `Result` models of the application (`application/command`, `application/query`, `application/result`). Never domain types in an input port. The application service builds the `Result` from the domain and decides what leaves; a `Result` holds no domain object. A use case with nothing to return uses `void`.
 - Every adapter owns its models and keeps them out of the domain: driving adapters map `Result` to their own response model (`dto/`), persistence maps rows or entities (`entity/`) to and from the domain, and clients of external APIs (BOE, LLM) read the payload into a `dto/` first and convert it to the domain at one point (`toDomain()`). Adapter models live in a `dto/` or `entity/` subpackage, never beside the logic. Driving adapters never import domain types (enforced by ArchUnit); output ports may speak domain types.
+- An external API is an `@HttpExchange` interface in `adapter/out/<system>/` that returns raw bodies or DTOs. A separate adapter class implements the output port: it translates HTTP failures into structured errors (check the status before parsing) and maps DTOs to the domain. Example: `BoeApi` and `BoeLegislationAdapter`.
+- Persistence: the output port for an aggregate receives and returns domain types; the adapter has its own `entity/` (or row) model and a mapper in the adapter. No persistence annotation in the domain. Rebuilding an aggregate from storage goes through its constructor or factory so invariants hold. Read-only queries may return their own projection models instead of loading aggregates.
 - LLM output is untrusted input: map structured output to an adapter DTO, convert to domain, validate in the domain.
 - Deterministic checks (literal citation, 4 distinct options, exactly 1 correct) are domain code, never prompts.
 - Rich domain model (DDD): behavior lives on the domain types that own the data, not in stateless `*Checker`, `*Validator` or `*Helper` classes with static methods. A value validates what it can know about itself in its constructor. A rule that needs context (for example the articles the model was given) is a method on that type taking the context as an argument (`modelAnswer.decide(givenArticles)`). Untrusted types (LLM output) and validated types are different types: only the validated one reaches the user.
@@ -158,7 +161,7 @@ Test first: failing test, implementation, refactor.
 | Layer | How |
 |---|---|
 | `domain`, `application` | Plain JUnit, in-memory fakes, no Spring context |
-| persistence | Testcontainers with real pgvector; never H2 |
+| persistence | Testcontainers with real pgvector; never H2. Test the mapper and the adapter against the real database |
 | BOE client and parser | Recorded responses in `src/test/resources/boe/` |
 | AI adapters | Stubbed model; no real LLM in unit or PR tests |
 | architecture | ArchUnit |

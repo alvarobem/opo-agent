@@ -84,7 +84,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **Value:** you can fetch a norm's metadata, index and blocks and get typed domain objects, tested without network access.
 - **Covers:** RF01 (part)
 - **Acceptance criteria:**
-  - The `ingestion` module has an outbound port and a BOE adapter for metadata, index and block.
+  - The `ingestion` module has an outbound port and a BOE adapter for metadata, index and block. The client is a declarative `@HttpExchange` interface (`BoeApi`); the adapter maps adapter DTOs to the domain at one point.
   - The parser turns a block into a `Block` with its `BlockVersion` list: text, publication date, `inForceFrom`, `inForceUntil` (absent allowed and handled explicitly, never guessed), modifying norm, content hash.
   - Tests use only the recorded responses in `src/test/resources/boe/`; they cover a block with several versions and one with a missing `fecha_vigencia`.
   - A 404 and a malformed response are reported as distinct, structured errors.
@@ -103,7 +103,8 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
   - Ingesting one norm stores each block with its versions and dates.
   - A second run changes nothing (same row counts, verified by a Testcontainers test); a block whose newest version text hash differs closes the old version (`in_force_until`) and stores the new one.
   - A version published but not yet in force is stored and not treated as current (invariant 5).
-  - The ingestion is triggered by an input port, runnable from the command line or a property; no scheduler yet.
+  - The ingestion is triggered by an input port with `Command`/`Result` models (no domain types), runnable from the command line or a property; no scheduler yet.
+  - The persistence adapter has its own `entity/` model and mapper; the output port speaks domain types and rebuilding a block goes through the domain constructors.
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-04
@@ -119,6 +120,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
   - A failed access to the BOE is an error, never an empty result that deletes or closes data.
   - Requests are throttled; the client respects the terms found in P1-03.
   - The README or docs describe how to run the ingestion.
+  - The input port for ingesting the three norms follows the same `Command`/`Result` rule as P1-05.
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-05
