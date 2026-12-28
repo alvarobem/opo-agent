@@ -37,4 +37,15 @@ class CitedAnswerTests {
 
         assertThatThrownBy(() -> CitedAnswer.from(answer, GIVEN)).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void severalFragmentsOfTheSameArticleResolveToOneCitationFromTheFirst() {
+        var best = new Article(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565", "first fragment");
+        var other = new Article(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565", "second fragment");
+
+        var answer = CitedAnswer.from(new ModelAnswer("x", List.of(ART_21)), List.of(best, other));
+
+        assertThat(answer.citations()).containsExactly(
+                new Citation(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565"));
+    }
 }

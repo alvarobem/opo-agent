@@ -68,7 +68,7 @@ class AbstentionScenariosTests {
     @MethodSource("scenarios")
     @DisplayName("the code decides cited or abstained from the model's reply")
     void decidesFromTheModelReply(Scenario scenario) {
-        var service = new AskQuestionService(() -> CORPUS, (question, articles) -> scenario.modelReply());
+        var service = new AskQuestionService(question -> CORPUS, (question, articles) -> scenario.modelReply());
 
         AskQuestionResult outcome = service.ask(new AskQuestionCommand(scenario.question()));
 

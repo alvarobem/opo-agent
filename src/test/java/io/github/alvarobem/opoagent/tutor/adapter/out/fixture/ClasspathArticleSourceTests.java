@@ -15,7 +15,7 @@ class ClasspathArticleSourceTests {
     void loadsArticlesWithNormArticleVersionBoeAndText() {
         var source = new ClasspathArticleSource(new ClassPathResource("fixtures/articles-test.json"));
 
-        assertThat(source.loadAll()).containsExactly(new Article(new ArticleRef("Ley 39/2015", "21"),
+        assertThat(source.findRelevant("¿plazo?")).containsExactly(new Article(new ArticleRef("Ley 39/2015", "21"),
                 LocalDate.of(2023, 1, 1), "BOE-A-2015-10565", "sample text"));
     }
 
@@ -23,6 +23,6 @@ class ClasspathArticleSourceTests {
     void theShippedFixtureIsReadable() {
         var source = new ClasspathArticleSource(new ClassPathResource("fixtures/articles.json"));
 
-        assertThat(source.loadAll()).hasSizeBetween(5, 10);
+        assertThat(source.findRelevant("¿plazo?")).hasSizeBetween(5, 10);
     }
 }
