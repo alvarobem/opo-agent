@@ -9,7 +9,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | Order | ID | Title | AI concept | Depends on | Blocked by | Status |
 |---|---|---|---|---|---|---|
 | 1 | P1-01 | Cited chat over hand-loaded articles | Structured output with citation | P0-03 | - | done |
-| 2 | P1-02 | Abstention enforced in code | Guardrails: abstention | P1-01 | - | todo |
+| 2 | P1-02 | Abstention enforced in code | Guardrails: abstention | P1-01 | - | done |
 | 3 | P1-03 | Spike: BOE API shape | plumbing | - | - | todo |
 | 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | todo |
 | 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | todo |
@@ -61,7 +61,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** rules that must hold are enforced in code; escalation on explicit criteria, not self-confidence: CCAR-F 1.4, 5.2
 - **Who writes the key code:** developer (the support criterion and the decision rule); AI prepares signatures and failing tests
 - **Depends on:** P1-01
-- **Status:** todo
+- **Status:** done
 
 ## P1-03: Spike: BOE API shape
 
