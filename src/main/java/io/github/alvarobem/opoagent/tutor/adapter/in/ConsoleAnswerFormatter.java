@@ -1,11 +1,10 @@
 package io.github.alvarobem.opoagent.tutor.adapter.in;
 
-import io.github.alvarobem.opoagent.tutor.domain.AnswerOutcome;
-import io.github.alvarobem.opoagent.tutor.domain.Citation;
+import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 
 import java.util.stream.Collectors;
 
-/** Renders an outcome for the console. User-facing text is Spanish. */
+/** Renders a result for the console. User-facing text is Spanish. */
 final class ConsoleAnswerFormatter {
 
     static final String LEGAL_NOTICE =
@@ -16,22 +15,22 @@ final class ConsoleAnswerFormatter {
     private ConsoleAnswerFormatter() {
     }
 
-    static String format(AnswerOutcome outcome) {
-        return switch (outcome) {
-            case AnswerOutcome.Cited cited -> {
-                String citations = cited.answer().citations().stream()
-                        .map(ConsoleAnswerFormatter::formatCitation)
+    static String format(AskQuestionResult result) {
+        return switch (result) {
+            case AskQuestionResult.Cited cited -> {
+                String citations = cited.sources().stream()
+                        .map(ConsoleAnswerFormatter::formatSource)
                         .collect(Collectors.joining("\n"));
-                yield cited.answer().text() + "\n\nFuentes:\n" + citations + "\n\n" + LEGAL_NOTICE;
+                yield cited.answer() + "\n\nFuentes:\n" + citations + "\n\n" + LEGAL_NOTICE;
             }
-            case AnswerOutcome.Abstained abstained -> ABSTENTION;
-            case AnswerOutcome.Rejected rejected ->
+            case AskQuestionResult.Abstained abstained -> ABSTENTION;
+            case AskQuestionResult.Rejected rejected ->
                     "No puedo mostrar una respuesta verificada (" + rejected.reason() + ").";
         };
     }
 
-    private static String formatCitation(Citation c) {
-        return "- " + c.ref().norm() + ", art. " + c.ref().article() + " (version " + c.versionDate()
-                + ", " + c.boeId() + ")";
+    private static String formatSource(AskQuestionResult.Source source) {
+        return "- " + source.norm() + ", art. " + source.article() + " (version " + source.versionDate()
+                + ", " + source.boeId() + ")";
     }
 }

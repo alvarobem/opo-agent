@@ -1,7 +1,7 @@
 package io.github.alvarobem.opoagent.tutor.application.service;
 
 import io.github.alvarobem.opoagent.tutor.domain.FinishReason;
-import io.github.alvarobem.opoagent.tutor.domain.HelloReport;
+import io.github.alvarobem.opoagent.tutor.application.result.SayHelloResult;
 import io.github.alvarobem.opoagent.tutor.domain.ModelReply;
 import org.junit.jupiter.api.Test;
 
@@ -26,11 +26,14 @@ class SayHelloServiceTests {
             return reply;
         }, clock);
 
-        HelloReport report = service.sayHello();
+        SayHelloResult result = service.sayHello();
 
         assertThat(prompts).containsExactly("hola");
-        assertThat(report.reply()).isEqualTo(reply);
-        assertThat(report.latency()).isEqualTo(Duration.ofMillis(250));
+        assertThat(result.reply()).isEqualTo("Hola, ¿qué tal?");
+        assertThat(result.finishReason()).isEqualTo("END_TURN");
+        assertThat(result.inputTokens()).isEqualTo(8);
+        assertThat(result.outputTokens()).isEqualTo(12);
+        assertThat(result.latency()).isEqualTo(Duration.ofMillis(250));
     }
 
     /** Every reading of the clock advances time by a fixed step. */

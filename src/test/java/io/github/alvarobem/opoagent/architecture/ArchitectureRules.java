@@ -31,6 +31,8 @@ final class ArchitectureRules {
                 springAiStaysAtTheEdge(root),
                 modulesTalkThroughInputPortsOrEvents(root),
                 drivingAdapterModulesHaveNoBusinessLogic(root),
+                inputPortsExposeNoDomainTypes(root),
+                drivingAdaptersDoNotUseDomainTypes(root),
                 sharedDependsOnNoModule(root));
     }
 
@@ -62,7 +64,7 @@ final class ArchitectureRules {
 
     private static ArchRule modulesTalkThroughInputPortsOrEvents(String root) {
         return classes().that().resideInAPackage(root + "..")
-                .should(new ArchCondition<JavaClass>("reach other modules only through port.in or domain.event") {
+                .should(new ArchCondition<JavaClass>("reach other modules only through port.in (with its command, query and result models) or domain.event") {
                     @Override
                     public void check(JavaClass origin, ConditionEvents events) {
                         String own = module(origin, root);
@@ -72,6 +74,9 @@ final class ArchitectureRules {
                             boolean foreign = !own.isEmpty() && !other.isEmpty()
                                     && !other.equals("shared") && !other.equals(own);
                             boolean published = isUnder(target, root + "." + other + ".application.port.in")
+                                    || isUnder(target, root + "." + other + ".application.command")
+                                    || isUnder(target, root + "." + other + ".application.query")
+                                    || isUnder(target, root + "." + other + ".application.result")
                                     || isUnder(target, root + "." + other + ".domain.event");
                             if (foreign && !published) {
                                 events.add(SimpleConditionEvent.violated(origin, dependency.getDescription()));
@@ -86,6 +91,24 @@ final class ArchitectureRules {
         return noClasses().should().resideInAnyPackage(
                         root + ".canales..domain..", root + ".canales..application..",
                         root + ".mcp..domain..", root + ".mcp..application..")
+                .allowEmptyShould(true);
+    }
+
+    /** Input ports speak in Command, Query and Result models of the application, never in domain types. */
+    private static ArchRule inputPortsExposeNoDomainTypes(String root) {
+        return noClasses().that(describe("are input ports or their Command, Query and Result models",
+                        type -> isInModuleSubPackage(type, root, "application.port.in")
+                                || isInModuleSubPackage(type, root, "application.command")
+                                || isInModuleSubPackage(type, root, "application.query")
+                                || isInModuleSubPackage(type, root, "application.result")))
+                .should().dependOnClassesThat(describe("belong to a domain layer", type -> isAnyDomain(type, root)))
+                .allowEmptyShould(true);
+    }
+
+    /** Driving adapters map Result to their own response model: they never touch domain types. */
+    private static ArchRule drivingAdaptersDoNotUseDomainTypes(String root) {
+        return noClasses().that(describe("are driving adapters", type -> isInModuleSubPackage(type, root, "adapter.in")))
+                .should().dependOnClassesThat(describe("belong to a domain layer", type -> isAnyDomain(type, root)))
                 .allowEmptyShould(true);
     }
 
@@ -116,6 +139,15 @@ final class ArchitectureRules {
     private static boolean isUnder(JavaClass type, String packageName) {
         String name = type.getPackageName();
         return name.equals(packageName) || name.startsWith(packageName + ".");
+    }
+
+    private static boolean isInModuleSubPackage(JavaClass type, String root, String subPackage) {
+        String module = module(type, root);
+        return !module.isEmpty() && isUnder(type, root + "." + module + "." + subPackage);
+    }
+
+    private static boolean isAnyDomain(JavaClass type, String root) {
+        return isLayer(type, root, "domain");
     }
 
     /** The layer is the package right below the module: root.module.layer. */

@@ -2,7 +2,7 @@ package io.github.alvarobem.opoagent.tutor.adapter.in;
 
 import lombok.RequiredArgsConstructor;
 import io.github.alvarobem.opoagent.tutor.application.port.in.SayHelloUseCase;
-import io.github.alvarobem.opoagent.tutor.domain.HelloReport;
+import io.github.alvarobem.opoagent.tutor.application.result.SayHelloResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -22,9 +22,9 @@ class HelloSmokeRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        HelloReport report = sayHello.sayHello();
+        SayHelloResult result = sayHello.sayHello();
         log.info("hello reply='{}' finishReason={} inputTokens={} outputTokens={} latencyMs={}",
-                report.reply().text(), report.reply().finishReason(), report.reply().inputTokens(),
-                report.reply().outputTokens(), report.latency().toMillis());
+                result.reply(), result.finishReason(), result.inputTokens(), result.outputTokens(),
+                result.latency().toMillis());
     }
 }

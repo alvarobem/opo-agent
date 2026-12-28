@@ -1,9 +1,6 @@
 package io.github.alvarobem.opoagent.tutor.adapter.in;
 
-import io.github.alvarobem.opoagent.tutor.domain.AnswerOutcome;
-import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
-import io.github.alvarobem.opoagent.tutor.domain.CitedAnswer;
-import io.github.alvarobem.opoagent.tutor.domain.Citation;
+import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -15,8 +12,8 @@ class ConsoleAnswerFormatterTests {
 
     @Test
     void aCitedAnswerShowsNormArticleVersionBoeAndTheLegalNotice() {
-        var cited = new AnswerOutcome.Cited(new CitedAnswer("tres meses", List.of(
-                new Citation(new ArticleRef("Ley 39/2015", "21"), LocalDate.of(2023, 1, 1), "BOE-A-2015-10565"))));
+        var cited = new AskQuestionResult.Cited("tres meses", List.of(
+                new AskQuestionResult.Source("Ley 39/2015", "21", LocalDate.of(2023, 1, 1), "BOE-A-2015-10565")));
 
         String text = ConsoleAnswerFormatter.format(cited);
 
@@ -26,12 +23,12 @@ class ConsoleAnswerFormatterTests {
 
     @Test
     void anAbstentionIsExactlyNoLoSeWithNoCitationAndNoNotice() {
-        assertThat(ConsoleAnswerFormatter.format(new AnswerOutcome.Abstained())).isEqualTo("no lo sé");
+        assertThat(ConsoleAnswerFormatter.format(new AskQuestionResult.Abstained())).isEqualTo("no lo sé");
     }
 
     @Test
     void aRejectedAnswerNeverShowsTheModelText() {
-        String text = ConsoleAnswerFormatter.format(new AnswerOutcome.Rejected("no citations"));
+        String text = ConsoleAnswerFormatter.format(new AskQuestionResult.Rejected("no citations"));
 
         assertThat(text).contains("no citations");
     }

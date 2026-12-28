@@ -1,4 +1,4 @@
-package io.github.alvarobem.opoagent.tutor.adapter.out.ai;
+package io.github.alvarobem.opoagent.tutor.adapter.out.ai.dto;
 
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
@@ -17,13 +17,13 @@ import java.util.Objects;
  * <p>JSON the test expects:
  * {@code {"answer": "...", "citations": [{"norm": "Ley 39/2015", "article": "21"}]}}
  */
-record CitedAnswerDto(
+public record CitedAnswerDto(
         @JsonPropertyDescription("The answer text, as the model wrote it. Required.")
         String answer,
         @JsonPropertyDescription("The list of articles the model cited, each with norm + article. May be empty.")
         List<CitationDto> citations
 ) {
-    ModelAnswer toDomain() {
+    public ModelAnswer toDomain() {
         List<ArticleRef> articleRefs = List.of();
         if (Objects.nonNull(citations)) {
             articleRefs = citations.stream().map(CitationDto::toDomain).toList();

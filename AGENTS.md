@@ -103,12 +103,14 @@ Modular monolith, hexagonal inside each module. Top-level packages name the busi
 ├── ingestion/  rag/  questions/  study/  watchdog/
 │   ├── domain/            # entities, value objects, rules
 │   ├── application/
-│   │   ├── port/in/       # use cases
+│   │   ├── port/in/       # use cases (interfaces)
 │   │   ├── port/out/      # what the use case needs
+│   │   ├── command/       # models that go into a use case (query/ for reads)
+│   │   ├── result/        # models that come out of a use case
 │   │   └── service/       # use case implementations
 │   └── adapter/
-│       ├── in/            # scheduler, web
-│       └── out/           # persistence, ai, boe, calendar
+│       ├── in/            # scheduler, web; request/response models in dto/
+│       └── out/           # persistence (entity/), ai (dto/), boe (dto/), calendar
 ├── canales/               # driving adapters: Telegram, web
 ├── mcp/                   # driving adapter: MCP server
 ├── evals/                 # test harness over input ports
@@ -121,12 +123,14 @@ Dependency rules, enforced by ArchUnit tests:
 - `domain` imports only the JDK. No Spring, Spring AI, JPA/JDBC or Jackson.
 - `application` depends on `domain` and its own ports. No `ChatClient`, `VectorStore` or SQL. Spring is limited to `@Service` and `@Transactional`.
 - Spring AI types live only in `adapter` packages and configuration.
-- A module reaches another only through its `port/in` or published domain events. No shared tables or repositories.
+- A module reaches another only through its `port/in` (with its `command`, `query` and `result` models) or published domain events. No shared tables or repositories.
 - `canales` and `mcp` contain no business logic. `@Tool` and MCP tool classes are inbound adapters that call input ports.
 
 Design rules:
 
 - Only what needs to decide is an agent (generator, verifier, tutor; planner in v2). Everything else is plain code.
+- Input ports take `Command`/`Query` and return `Result` models of the application (`application/command`, `application/query`, `application/result`). Never domain types in an input port. The application service builds the `Result` from the domain and decides what leaves; a `Result` holds no domain object. A use case with nothing to return uses `void`.
+- Every adapter owns its models and keeps them out of the domain: driving adapters map `Result` to their own response model (`dto/`), persistence maps rows or entities (`entity/`) to and from the domain, and clients of external APIs (BOE, LLM) read the payload into a `dto/` first and convert it to the domain at one point (`toDomain()`). Adapter models live in a `dto/` or `entity/` subpackage, never beside the logic. Driving adapters never import domain types (enforced by ArchUnit); output ports may speak domain types.
 - LLM output is untrusted input: map structured output to an adapter DTO, convert to domain, validate in the domain.
 - Deterministic checks (literal citation, 4 distinct options, exactly 1 correct) are domain code, never prompts.
 - Rich domain model (DDD): behavior lives on the domain types that own the data, not in stateless `*Checker`, `*Validator` or `*Helper` classes with static methods. A value validates what it can know about itself in its constructor. A rule that needs context (for example the articles the model was given) is a method on that type taking the context as an argument (`modelAnswer.decide(givenArticles)`). Untrusted types (LLM output) and validated types are different types: only the validated one reaches the user.

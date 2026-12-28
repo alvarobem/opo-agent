@@ -16,7 +16,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Stubbed model: no API key, no network. The JSON below is the contract of {@link CitedAnswerDto}. */
+/** Stubbed model: no API key, no network. The JSON below is the contract of {@link io.github.alvarobem.opoagent.tutor.adapter.out.ai.dto.CitedAnswerDto}. */
 class AnthropicAnswerGeneratorAdapterTests {
 
     @Test

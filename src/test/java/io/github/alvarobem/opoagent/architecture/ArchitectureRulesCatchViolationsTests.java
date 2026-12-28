@@ -11,7 +11,7 @@ class ArchitectureRulesCatchViolationsTests {
     private static final String FIXTURES = "io.github.alvarobem.opoagent.architecture.fixtures";
 
     @Test
-    void reportsDomainLeaksAndCrossModuleShortcuts() {
+    void reportsDomainLeaksCrossModuleShortcutsAndDomainTypesAtTheEdges() {
         var classes = new ClassFileImporter().importPackages(FIXTURES);
 
         var violations = ArchitectureRules.forRoot(FIXTURES).stream()
@@ -24,6 +24,8 @@ class ArchitectureRulesCatchViolationsTests {
                 .anyMatch(detail -> detail.contains("ReachesIntoAnotherModule") && detail.contains("LeakyDomain"))
                 .anyMatch(detail -> detail.contains("UsesLookalikePackages") && detail.contains("Secret"))
                 .anyMatch(detail -> detail.contains("UsesLookalikePackages") && detail.contains("Store"))
-                .anyMatch(detail -> detail.contains("UsesAdapterDomain") && detail.contains("Row"));
+                .anyMatch(detail -> detail.contains("UsesAdapterDomain") && detail.contains("Row"))
+                .anyMatch(detail -> detail.contains("ExposesDomainUseCase") && detail.contains("LeakyDomain"))
+                .anyMatch(detail -> detail.contains("ControllerUsingDomain") && detail.contains("LeakyDomain"));
     }
 }

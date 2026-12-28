@@ -1,6 +1,7 @@
 package io.github.alvarobem.opoagent.tutor.application.service;
 
-import io.github.alvarobem.opoagent.tutor.domain.AnswerOutcome;
+import io.github.alvarobem.opoagent.tutor.application.command.AskQuestionCommand;
+import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import io.github.alvarobem.opoagent.tutor.domain.Article;
 import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
 import io.github.alvarobem.opoagent.tutor.domain.ModelAnswer;
@@ -31,7 +32,7 @@ class AbstentionScenariosTests {
             .map(ref -> new Article(ref, LocalDate.of(2023, 1, 1), "BOE-TEST", "text of " + ref.article()))
             .toList();
 
-    private static final AnswerOutcome ABSTAINED = new AnswerOutcome.Abstained();
+    private static final AskQuestionResult ABSTAINED = new AskQuestionResult.Abstained();
 
     record Scenario(String question, ModelAnswer modelReply, boolean expectCited) {
     }
@@ -69,10 +70,10 @@ class AbstentionScenariosTests {
     void decidesFromTheModelReply(Scenario scenario) {
         var service = new AskQuestionService(() -> CORPUS, (question, articles) -> scenario.modelReply());
 
-        AnswerOutcome outcome = service.ask(scenario.question());
+        AskQuestionResult outcome = service.ask(new AskQuestionCommand(scenario.question()));
 
         if (scenario.expectCited()) {
-            assertThat(outcome).isInstanceOf(AnswerOutcome.Cited.class);
+            assertThat(outcome).isInstanceOf(AskQuestionResult.Cited.class);
         } else {
             assertThat(outcome).isEqualTo(ABSTAINED);
         }

@@ -1,6 +1,7 @@
 package io.github.alvarobem.opoagent.tutor.application.service;
 
-import io.github.alvarobem.opoagent.tutor.domain.AnswerOutcome;
+import io.github.alvarobem.opoagent.tutor.application.command.AskQuestionCommand;
+import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import io.github.alvarobem.opoagent.tutor.domain.Article;
 import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
 import io.github.alvarobem.opoagent.tutor.domain.ModelAnswer;
@@ -26,11 +27,12 @@ class AskQuestionServiceTests {
             return new ModelAnswer("tres meses", List.of(ART_21));
         });
 
-        var outcome = service.ask("¿plazo?");
+        var outcome = service.ask(new AskQuestionCommand("¿plazo?"));
 
         assertThat(seen.question).isEqualTo("¿plazo?");
         assertThat(seen.articles).isEqualTo(CORPUS);
-        assertThat(outcome).isInstanceOf(AnswerOutcome.Cited.class);
+        assertThat(outcome).isEqualTo(new AskQuestionResult.Cited("tres meses", List.of(
+                new AskQuestionResult.Source("Ley 39/2015", "21", LocalDate.of(2023, 1, 1), "BOE-A-2015-10565"))));
     }
 
     @Test
@@ -38,7 +40,7 @@ class AskQuestionServiceTests {
         var service = new AskQuestionService(() -> CORPUS,
                 (question, articles) -> new ModelAnswer("Los articulos no permiten responder.", List.of()));
 
-        assertThat(service.ask("¿vacaciones?")).isEqualTo(new AnswerOutcome.Abstained());
+        assertThat(service.ask(new AskQuestionCommand("¿vacaciones?"))).isEqualTo(new AskQuestionResult.Abstained());
     }
 
     @Test
@@ -46,6 +48,6 @@ class AskQuestionServiceTests {
         var service = new AskQuestionService(() -> CORPUS,
                 (question, articles) -> new ModelAnswer("x", List.of(new ArticleRef("Ley 39/2015", "99"))));
 
-        assertThat(service.ask("¿plazo?")).isInstanceOf(AnswerOutcome.Rejected.class);
+        assertThat(service.ask(new AskQuestionCommand("¿plazo?"))).isInstanceOf(AskQuestionResult.Rejected.class);
     }
 }

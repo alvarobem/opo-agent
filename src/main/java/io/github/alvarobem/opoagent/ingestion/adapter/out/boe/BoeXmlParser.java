@@ -1,11 +1,14 @@
 package io.github.alvarobem.opoagent.ingestion.adapter.out.boe;
 
+import io.github.alvarobem.opoagent.ingestion.adapter.out.boe.dto.BlockDto;
+import io.github.alvarobem.opoagent.ingestion.adapter.out.boe.dto.BlockVersionDto;
+import io.github.alvarobem.opoagent.ingestion.adapter.out.boe.dto.NormIndexDto;
+import io.github.alvarobem.opoagent.ingestion.adapter.out.boe.dto.NormMetadataDto;
 import io.github.alvarobem.opoagent.ingestion.application.port.out.BoeAccessException;
 import io.github.alvarobem.opoagent.ingestion.application.port.out.BoeAccessException.Kind;
 import io.github.alvarobem.opoagent.ingestion.domain.Block;
 import io.github.alvarobem.opoagent.ingestion.domain.NormIndex;
 import io.github.alvarobem.opoagent.ingestion.domain.NormMetadata;
-import io.github.alvarobem.opoagent.ingestion.domain.BlockVersion;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -14,9 +17,6 @@ import org.xml.sax.InputSource;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,57 +25,59 @@ import java.util.stream.Collectors;
 /**
  * Turns BOE XML bodies into domain objects. The body is data, never instructions: DOCTYPE declarations (and with
  * them external entities) are refused. Every problem is reported as {@link Kind#MALFORMED_RESPONSE}.
- * Dates are parsed per source format: versions and index use {@code AAAAMMDD}, metadata updates use
- * {@code AAAAMMDDTHHmmSSZ}.
+ * The XML is first read into adapter DTOs (raw strings, nothing validated); the DTO's {@code toDomain()} is the
+ * single point where dates are parsed per source format and the domain validates.
  */
 final class BoeXmlParser {
 
-    private static final DateTimeFormatter DAY = DateTimeFormatter.BASIC_ISO_DATE;
-    private static final DateTimeFormatter UPDATE_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'");
-
     NormMetadata metadata(String xml) {
-        return guarded(() -> {
-            var node = child(data(xml), "metadatos");
-            return new NormMetadata(
-                    text(node, "identificador"),
-                    text(node, "titulo"),
-                    text(node, "rango"),
-                    day(text(node, "fecha_publicacion")),
-                    optionalText(node, "fecha_vigencia").map(BoeXmlParser::day),
-                    Instant.from(UPDATE_STAMP.withZone(java.time.ZoneOffset.UTC)
-                            .parse(text(node, "fecha_actualizacion"))),
-                    "S".equals(text(node, "estatus_derogacion")),
-                    "S".equals(text(node, "estatus_anulacion")),
-                    text(node, "url_html_consolidada"));
-        });
+        return guarded(() -> metadataDto(xml).toDomain());
     }
 
     NormIndex index(String normId, String xml) {
-        return guarded(() -> {
-            var entries = new ArrayList<NormIndex.Entry>();
-            for (Element block : children(data(xml), "bloque")) {
-                entries.add(new NormIndex.Entry(
-                        text(block, "id"),
-                        optionalText(block, "titulo").orElse(""),
-                        day(text(block, "fecha_actualizacion"))));
-            }
-            return new NormIndex(normId, entries);
-        });
+        return guarded(() -> indexDto(normId, xml).toDomain());
     }
 
     Block block(String xml) {
-        return guarded(() -> {
-            var node = child(data(xml), "bloque");
-            var versions = new ArrayList<BlockVersion>();
-            for (Element version : children(node, "version")) {
-                versions.add(BlockVersion.of(
-                        versionText(version),
-                        day(attribute(version, "fecha_publicacion")),
-                        Optional.ofNullable(optionalAttribute(version, "fecha_vigencia")).map(BoeXmlParser::day),
-                        attribute(version, "id_norma")));
-            }
-            return Block.of(attribute(node, "id"), attribute(node, "tipo"), attribute(node, "titulo"), versions);
-        });
+        return guarded(() -> blockDto(xml).toDomain());
+    }
+
+    private static NormMetadataDto metadataDto(String xml) throws Exception {
+        var node = child(data(xml), "metadatos");
+        return new NormMetadataDto(
+                text(node, "identificador"),
+                text(node, "titulo"),
+                text(node, "rango"),
+                text(node, "fecha_publicacion"),
+                optionalText(node, "fecha_vigencia").orElse(null),
+                text(node, "fecha_actualizacion"),
+                text(node, "estatus_derogacion"),
+                text(node, "estatus_anulacion"),
+                text(node, "url_html_consolidada"));
+    }
+
+    private static NormIndexDto indexDto(String normId, String xml) throws Exception {
+        var entries = new ArrayList<NormIndexDto.EntryDto>();
+        for (Element block : children(data(xml), "bloque")) {
+            entries.add(new NormIndexDto.EntryDto(
+                    text(block, "id"),
+                    optionalText(block, "titulo").orElse(""),
+                    text(block, "fecha_actualizacion")));
+        }
+        return new NormIndexDto(normId, entries);
+    }
+
+    private static BlockDto blockDto(String xml) throws Exception {
+        var node = child(data(xml), "bloque");
+        var versions = new ArrayList<BlockVersionDto>();
+        for (Element version : children(node, "version")) {
+            versions.add(new BlockVersionDto(
+                    versionText(version),
+                    attribute(version, "fecha_publicacion"),
+                    optionalAttribute(version, "fecha_vigencia"),
+                    attribute(version, "id_norma")));
+        }
+        return new BlockDto(attribute(node, "id"), attribute(node, "tipo"), attribute(node, "titulo"), versions);
     }
 
     /** Paragraph-level text of a version, one line per element, footnotes ({@code blockquote}) left out. */
@@ -135,10 +137,6 @@ final class BoeXmlParser {
 
     private static String optionalAttribute(Element element, String name) {
         return element.hasAttribute(name) && !element.getAttribute(name).isBlank() ? element.getAttribute(name) : null;
-    }
-
-    private static LocalDate day(String value) {
-        return LocalDate.parse(value, DAY);
     }
 
     private static <T> T guarded(ThrowingSupplier<T> parse) {
