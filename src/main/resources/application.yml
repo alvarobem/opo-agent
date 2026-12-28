@@ -16,9 +16,14 @@ spring:
       chat:
         model: claude-haiku-5-5
 opo:
+  ingestion:
+    # Constitución Española, Ley 39/2015 (LPAC), Ley 40/2015 (LRJSP). Run with --opo.ingestion.initial-corpus=true
+    initial-norms: BOE-A-1978-31229,BOE-A-2015-10565,BOE-A-2015-10566
   boe:
     base-url: https://boe.es/datosabiertos/api/legislacion-consolidada
     user-agent: opo-agent/0.1 (study project)
+    # The BOE documents no rate limit; the spike (P1-03) worked at about 3 requests per second without errors.
+    min-request-interval: 350ms
   chat:
     console:
       enabled: false

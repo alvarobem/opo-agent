@@ -33,7 +33,8 @@ class BoeLegislationAdapterTests {
         var builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
         var restClient = builder.baseUrl(BASE).defaultHeader(HttpHeaders.USER_AGENT, "test-agent").build();
-        client = new BoeLegislationAdapter(BoeClientConfig.boeApi(restClient), new BoeXmlParser());
+        client = new BoeLegislationAdapter(BoeClientConfig.boeApi(restClient), new BoeXmlParser(),
+                new RequestThrottle(java.time.Duration.ZERO, System::nanoTime, pause -> { }));
     }
 
     @Test

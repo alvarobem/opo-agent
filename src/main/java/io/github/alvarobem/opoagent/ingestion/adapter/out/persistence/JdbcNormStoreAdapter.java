@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.Optional;
 
 /** PostgreSQL corpus. Upserts keyed by what the BOE publishes make every write idempotent. */
@@ -51,20 +52,35 @@ class JdbcNormStoreAdapter implements NormStorePort {
     }
 
     @Override
-    public void saveBlock(String normId, Block block) {
+    public Optional<LocalDate> sourceUpdatedOn(String normId, String blockId) {
+        return jdbc.sql("""
+                        SELECT b.source_updated_on FROM block b JOIN norm n ON n.id = b.norm_id
+                        WHERE n.boe_id = :normId AND b.boe_block_id = :blockId AND b.source_updated_on IS NOT NULL
+                        """)
+                .param("normId", normId)
+                .param("blockId", blockId)
+                .query((rs, i) -> rs.getObject("source_updated_on", LocalDate.class))
+                .optional();
+    }
+
+    @Override
+    public void saveBlock(String normId, Block block, LocalDate sourceUpdatedOn) {
         var entity = BlockEntity.from(block);
         transaction.executeWithoutResult(status -> {
             long blockId = jdbc.sql("""
-                            INSERT INTO block (norm_id, boe_block_id, type, title)
-                            VALUES ((SELECT id FROM norm WHERE boe_id = :normId), :boeBlockId, :type, :title)
+                            INSERT INTO block (norm_id, boe_block_id, type, title, source_updated_on)
+                            VALUES ((SELECT id FROM norm WHERE boe_id = :normId), :boeBlockId, :type, :title,
+                                    :sourceUpdatedOn)
                             ON CONFLICT (norm_id, boe_block_id) DO UPDATE
-                            SET type = EXCLUDED.type, title = EXCLUDED.title
+                            SET type = EXCLUDED.type, title = EXCLUDED.title,
+                                source_updated_on = EXCLUDED.source_updated_on
                             RETURNING id
                             """)
                     .param("normId", normId)
                     .param("boeBlockId", entity.boeBlockId())
                     .param("type", entity.type())
                     .param("title", entity.title())
+                    .param("sourceUpdatedOn", sourceUpdatedOn)
                     .query(Long.class)
                     .single();
             block.versions().stream().map(BlockVersionEntity::from).forEach(version -> saveVersion(blockId, version));
