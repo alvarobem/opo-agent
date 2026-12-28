@@ -12,7 +12,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 2 | P1-02 | Abstention enforced in code | Guardrails: abstention | P1-01 | - | done |
 | 3 | P1-03 | Spike: BOE API shape | plumbing | - | - | done |
 | 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | done |
-| 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | todo |
+| 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | done |
 | 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | todo |
 | 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | todo |
 | 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | todo |
@@ -108,7 +108,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-04
-- **Status:** todo
+- **Status:** done. A version is identified by `(block, publication_date, content_hash)`; saving upserts it, so a rerun writes nothing and a newer version closes the old one through `Block.of`. Versions the BOE stops listing are never deleted. A version with an unknown start is stored open: dates are never guessed. `norm.updated_at` is saved at the start of a run; P1-06 must decide whether it should only advance after the last block succeeds. Run: `--opo.ingestion.norm=<boe id>` Verified on 2026-12-28 against the real BOE with `BOE-A-1978-31229`: the second run reported `0 blocks stored, 210 unchanged`. Real data exposed blocks without a `titulo` attribute (now stored with an empty title). The other two norms are P1-06.
 
 ## P1-06: The three initial norms, resumable
 

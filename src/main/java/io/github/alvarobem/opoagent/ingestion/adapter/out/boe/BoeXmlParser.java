@@ -77,7 +77,8 @@ final class BoeXmlParser {
                     optionalAttribute(version, "fecha_vigencia"),
                     attribute(version, "id_norma")));
         }
-        return new BlockDto(attribute(node, "id"), attribute(node, "tipo"), attribute(node, "titulo"), versions);
+        return new BlockDto(attribute(node, "id"), attribute(node, "tipo"),
+                Optional.ofNullable(optionalAttribute(node, "titulo")).orElse(""), versions);
     }
 
     /** Paragraph-level text of a version, one line per element, footnotes ({@code blockquote}) left out. */

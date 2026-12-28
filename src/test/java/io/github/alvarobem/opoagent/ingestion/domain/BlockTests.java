@@ -61,4 +61,30 @@ class BlockTests {
         assertThatThrownBy(() -> BlockVersion.of("x", D1978, Optional.of(D1978), ""))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void aBlockCoversAnotherWhenItHoldsAllItsVersionsAndMetadata() {
+        var first = BlockVersion.of("uno", D1978, Optional.of(D1978), "BOE-A-1");
+        var second = BlockVersion.of("dos", D2011, Optional.of(D2011), "BOE-A-2");
+        var older = Block.of("a1", "precepto", "Artículo 1", List.of(first));
+        var newer = Block.of("a1", "precepto", "Artículo 1", List.of(first, second));
+
+        assertThat(newer.covers(newer)).isTrue();
+        assertThat(newer.covers(older)).isFalse();
+        // the stored block has the old version still open, the fetched one closed it
+        assertThat(older.covers(newer)).isFalse();
+        assertThat(newer.covers(Block.of("a1", "precepto", "Otro título", List.of(first, second)))).isFalse();
+    }
+
+    @Test
+    void aVersionIsPendingOnlyWhenItsKnownStartIsAfterTheDate() {
+        var today = LocalDate.of(2026, 12, 28);
+        var future = BlockVersion.of("nuevo", today, Optional.of(today.plusDays(1)), "BOE-A-3");
+        var current = BlockVersion.of("vigente", today, Optional.of(today), "BOE-A-3");
+        var unknown = BlockVersion.of("sin fecha", today, Optional.empty(), "BOE-A-3");
+
+        assertThat(future.isPendingOn(today)).isTrue();
+        assertThat(current.isPendingOn(today)).isFalse();
+        assertThat(unknown.isPendingOn(today)).isFalse();
+    }
 }

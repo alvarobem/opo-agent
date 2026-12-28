@@ -17,6 +17,14 @@ public record Block(String id, String type, String title, List<BlockVersion> ver
     }
 
     /**
+     * Whether this block already holds everything {@code fetched} says: same type and title and every one of its
+     * versions with the same dates. A stored block may hold more versions than the source still lists.
+     */
+    public boolean covers(Block fetched) {
+        return type.equals(fetched.type) && title.equals(fetched.title) && versions.containsAll(fetched.versions);
+    }
+
+    /**
      * Builds the block closing each version's range where the next one starts. The end stays absent when either
      * start is unknown or the next start is not later.
      */

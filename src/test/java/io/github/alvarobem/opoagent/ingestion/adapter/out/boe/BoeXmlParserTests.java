@@ -92,6 +92,15 @@ class BoeXmlParserTests {
     }
 
     @Test
+    void aBlockWithoutTitleGetsAnEmptyOneLikeTheIndexEntry() {
+        var xml = "<response><data><bloque id=\"a1\" tipo=\"precepto\">"
+                + "<version id_norma=\"BOE-A-1\" fecha_publicacion=\"20200101\"><p>x</p></version>"
+                + "</bloque></data></response>";
+
+        assertThat(parser.block(xml).title()).isEmpty();
+    }
+
+    @Test
     void malformedInputIsReportedAsMalformedResponse() {
         for (String body : new String[] {
                 "not xml at all",
