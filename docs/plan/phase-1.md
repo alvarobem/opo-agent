@@ -10,7 +10,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 |---|---|---|---|---|---|---|
 | 1 | P1-01 | Cited chat over hand-loaded articles | Structured output with citation | P0-03 | - | done |
 | 2 | P1-02 | Abstention enforced in code | Guardrails: abstention | P1-01 | - | done |
-| 3 | P1-03 | Spike: BOE API shape | plumbing | - | - | todo |
+| 3 | P1-03 | Spike: BOE API shape | plumbing | - | - | done |
 | 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | todo |
 | 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | todo |
 | 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | todo |
@@ -77,7 +77,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** plumbing
 - **Who writes the key code:** AI (no production code)
 - **Depends on:** nothing
-- **Status:** todo
+- **Status:** done (findings in `spike-boe-api.md`, 2026-12-28)
 
 ## P1-04: BOE client and XML parser
 
