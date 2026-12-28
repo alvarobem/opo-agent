@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SYNTHETIC: hand-built, not a recorded response. The spike (docs/plan/spike-boe-api.md) found no real block version without fecha_vigencia. -->
+<response>
+  <status>
+    <code>200</code>
+    <text>ok</text>
+  </status>
+  <data>
+    <bloque id="a999" tipo="precepto" titulo="Artículo 999">
+      <version id_norma="BOE-A-1900-1" fecha_publicacion="19000101" fecha_vigencia="19000101">
+        <p class="articulo">Artículo 999</p>
+        <p class="parrafo">Texto original.</p>
+      </version>
+      <version id_norma="BOE-A-1950-2" fecha_publicacion="19500101">
+        <p class="articulo">Artículo 999</p>
+        <p class="parrafo">Texto modificado sin fecha de vigencia.</p>
+      </version>
+    </bloque>
+  </data>
+</response>
