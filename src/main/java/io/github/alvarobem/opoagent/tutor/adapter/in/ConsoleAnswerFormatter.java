@@ -11,6 +11,8 @@ final class ConsoleAnswerFormatter {
     static final String LEGAL_NOTICE =
             "Aviso: los textos consolidados son informativos, no tienen valor juridico autentico.";
 
+    static final String ABSTENTION = "no lo sé";
+
     private ConsoleAnswerFormatter() {
     }
 
@@ -22,6 +24,7 @@ final class ConsoleAnswerFormatter {
                         .collect(Collectors.joining("\n"));
                 yield cited.answer().text() + "\n\nFuentes:\n" + citations + "\n\n" + LEGAL_NOTICE;
             }
+            case AnswerOutcome.Abstained abstained -> ABSTENTION;
             case AnswerOutcome.Rejected rejected ->
                     "No puedo mostrar una respuesta verificada (" + rejected.reason() + ").";
         };

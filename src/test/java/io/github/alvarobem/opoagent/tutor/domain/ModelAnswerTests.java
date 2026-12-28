@@ -7,28 +7,33 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class AnswerCheckerTests {
+class ModelAnswerTests {
 
     private static final ArticleRef ART_21 = new ArticleRef("Ley 39/2015", "21");
     private static final List<Article> GIVEN = List.of(
             new Article(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565", "text 21"));
 
     @Test
-    void anAnswerCitingOnlyProvidedArticlesHasNoViolation() {
-        assertThat(AnswerChecker.violation(new ModelAnswer("x", List.of(ART_21)), GIVEN)).isEmpty();
+    void decideServesAnAnswerThatCitesOnlyProvidedArticles() {
+        var outcome = new ModelAnswer("tres meses", List.of(ART_21)).decide(GIVEN);
+
+        assertThat(outcome).isInstanceOf(AnswerOutcome.Cited.class);
     }
 
     @Test
-    void rejectsACitationThatWasNotProvided() {
+    void decideAbstainsWhenTheModelCitesNothing() {
+        var outcome = new ModelAnswer("lo se de memoria", List.of()).decide(GIVEN);
+
+        assertThat(outcome).isEqualTo(new AnswerOutcome.Abstained());
+    }
+
+    @Test
+    void decideRejectsACitationThatWasNotProvided() {
         var invented = new ArticleRef("Ley 39/2015", "99");
 
-        var violation = AnswerChecker.violation(new ModelAnswer("x", List.of(ART_21, invented)), GIVEN);
+        var outcome = new ModelAnswer("x", List.of(invented)).decide(GIVEN);
 
-        assertThat(violation).hasValueSatisfying(reason -> assertThat(reason).contains("not provided").contains("99"));
-    }
-
-    @Test
-    void rejectsAnAnswerWithoutCitations() {
-        assertThat(AnswerChecker.violation(new ModelAnswer("lo se de memoria", List.of()), GIVEN)).isPresent();
+        assertThat(outcome).isInstanceOfSatisfying(AnswerOutcome.Rejected.class,
+                rejected -> assertThat(rejected.reason()).contains("not provided").contains("99"));
     }
 }
