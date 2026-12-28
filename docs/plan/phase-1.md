@@ -8,7 +8,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 
 | Order | ID | Title | AI concept | Depends on | Blocked by | Status |
 |---|---|---|---|---|---|---|
-| 1 | P1-01 | Cited chat over hand-loaded articles | Structured output with citation | P0-03 | - | todo |
+| 1 | P1-01 | Cited chat over hand-loaded articles | Structured output with citation | P0-03 | - | done |
 | 2 | P1-02 | Abstention enforced in code | Guardrails: abstention | P1-01 | - | todo |
 | 3 | P1-03 | Spike: BOE API shape | plumbing | - | - | todo |
 | 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | todo |
