@@ -108,7 +108,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-04
-- **Status:** done. A version is identified by `(block, publication_date, content_hash)`; saving upserts it, so a rerun writes nothing and a newer version closes the old one through `Block.of`. Versions the BOE stops listing are never deleted. A version with an unknown start is stored open: dates are never guessed. `norm.updated_at` is saved at the start of a run; P1-06 must decide whether it should only advance after the last block succeeds. Run: `--opo.ingestion.norm=<boe id>` (not yet run against the real BOE; that is P1-06).
+- **Status:** done. A version is identified by `(block, publication_date, content_hash)`; saving upserts it, so a rerun writes nothing and a newer version closes the old one through `Block.of`. Versions the BOE stops listing are never deleted. A version with an unknown start is stored open: dates are never guessed. `norm.updated_at` is saved at the start of a run; P1-06 must decide whether it should only advance after the last block succeeds. Run: `--opo.ingestion.norm=<boe id>` Verified on 2026-12-28 against the real BOE with `BOE-A-1978-31229`: the second run reported `0 blocks stored, 210 unchanged`. Real data exposed blocks without a `titulo` attribute (now stored with an empty title). The other two norms are P1-06.
 
 ## P1-06: The three initial norms, resumable
 
