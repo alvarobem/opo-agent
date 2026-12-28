@@ -129,6 +129,7 @@ Design rules:
 - Only what needs to decide is an agent (generator, verifier, tutor; planner in v2). Everything else is plain code.
 - LLM output is untrusted input: map structured output to an adapter DTO, convert to domain, validate in the domain.
 - Deterministic checks (literal citation, 4 distinct options, exactly 1 correct) are domain code, never prompts.
+- Rich domain model (DDD): behavior lives on the domain types that own the data, not in stateless `*Checker`, `*Validator` or `*Helper` classes with static methods. A value validates what it can know about itself in its constructor. A rule that needs context (for example the articles the model was given) is a method on that type taking the context as an argument (`modelAnswer.decide(givenArticles)`). Untrusted types (LLM output) and validated types are different types: only the validated one reaches the user.
 - The verifier never receives the solution, and shares no conversation state with the generator. Max 2 retries.
 - Hybrid search fusion (Reciprocal Rank Fusion) is implemented here. A direct article reference is an exact query, no embeddings.
 - Inject `Clock`. No `LocalDate.now()` in domain or application.
