@@ -16,13 +16,13 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Stubbed model: no API key, no network. The JSON below is the contract of {@link CitedAnswerDto}. */
+/** Stubbed model: no API key, no network. The JSON below is the contract of {@link io.github.alvarobem.opoagent.tutor.adapter.out.ai.dto.CitedAnswerDto}. */
 class AnthropicAnswerGeneratorAdapterTests {
 
     @Test
     void mapsTheStructuredReplyToAModelAnswer() {
         var adapter = adapterReplying("""
-                {"answer": "tres meses", "citations": [{"norma": "Ley 39/2015", "articulo": "21"}]}
+                {"answer": "tres meses", "citations": [{"norm": "Ley 39/2015", "article": "21"}]}
                 """, "end_turn");
 
         ModelAnswer answer = adapter.generate("¿plazo?", List.of());

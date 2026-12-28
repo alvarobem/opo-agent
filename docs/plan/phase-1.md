@@ -11,7 +11,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 1 | P1-01 | Cited chat over hand-loaded articles | Structured output with citation | P0-03 | - | done |
 | 2 | P1-02 | Abstention enforced in code | Guardrails: abstention | P1-01 | - | done |
 | 3 | P1-03 | Spike: BOE API shape | plumbing | - | - | done |
-| 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | todo |
+| 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | done |
 | 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | todo |
 | 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | todo |
 | 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | todo |
@@ -84,26 +84,27 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **Value:** you can fetch a norm's metadata, index and blocks and get typed domain objects, tested without network access.
 - **Covers:** RF01 (part)
 - **Acceptance criteria:**
-  - The `ingesta` module has an outbound port and a BOE adapter for metadata, index and block.
-  - The parser turns a block into a `Bloque` with its `VersionBloque` list: text, publication date, `vigente_desde`, `vigente_hasta` (absent allowed and handled explicitly, never guessed), modifying norm, content hash.
+  - The `ingestion` module has an outbound port and a BOE adapter for metadata, index and block. The client is a declarative `@HttpExchange` interface (`BoeApi`); the adapter maps adapter DTOs to the domain at one point.
+  - The parser turns a block into a `Block` with its `BlockVersion` list: text, publication date, `inForceFrom`, `inForceUntil` (absent allowed and handled explicitly, never guessed), modifying norm, content hash.
   - Tests use only the recorded responses in `src/test/resources/boe/`; they cover a block with several versions and one with a missing `fecha_vigencia`.
   - A 404 and a malformed response are reported as distinct, structured errors.
   - `./mvnw verify` passes.
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-03
-- **Status:** todo
+- **Status:** done
 
 ## P1-05: Idempotent ingestion of one norm
 
 - **Value:** you run ingestion for one norm, see its articles and versions in PostgreSQL, run it again and nothing is duplicated.
 - **Covers:** RF01
 - **Acceptance criteria:**
-  - A new Flyway migration creates `norma`, `bloque` and `version_bloque` as in §11 (never editing an applied migration).
+  - A new Flyway migration creates `norm`, `block` and `block_version` as in §11 (never editing an applied migration).
   - Ingesting one norm stores each block with its versions and dates.
-  - A second run changes nothing (same row counts, verified by a Testcontainers test); a block whose newest version text hash differs closes the old version (`vigente_hasta`) and stores the new one.
+  - A second run changes nothing (same row counts, verified by a Testcontainers test); a block whose newest version text hash differs closes the old version (`in_force_until`) and stores the new one.
   - A version published but not yet in force is stored and not treated as current (invariant 5).
-  - The ingestion is triggered by an input port, runnable from the command line or a property; no scheduler yet.
+  - The ingestion is triggered by an input port with `Command`/`Result` models (no domain types), runnable from the command line or a property; no scheduler yet.
+  - The persistence adapter has its own `entity/` model and mapper; the output port speaks domain types and rebuilding a block goes through the domain constructors.
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-04
@@ -119,6 +120,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
   - A failed access to the BOE is an error, never an empty result that deletes or closes data.
   - Requests are throttled; the client respects the terms found in P1-03.
   - The README or docs describe how to run the ingestion.
+  - The input port for ingesting the three norms follows the same `Command`/`Result` rule as P1-05.
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-05
@@ -129,10 +131,10 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **Value:** the chat answers from the real corpus instead of the hand-loaded file, using PostgreSQL full-text search in Spanish.
 - **Covers:** RF01 (fragments), RF02, CU1
 - **Acceptance criteria:**
-  - A migration creates `fragmento` (§11) with `tsvector`; one fragment per article, and an article longer than a limit you choose is split by apartados, each fragment keeping its article reference and its `version_bloque`.
+  - A migration creates `fragment` (§11) with `tsvector`; one fragment per article, and an article longer than a limit you choose is split by apartados, each fragment keeping its article reference and its `block_version`.
   - Only versions in force on the query date (default today, via the injected `Clock`) are searched (invariant 5).
   - A retrieval port returns the top-k fragments with metadata (norm, block, version dates, rank); the chat from P1-01 and P1-02 now reads from it. The hand-loaded fixture stays only as a test resource.
-  - Citations are bound to a `version_bloque`; the domain check from P1-01 now validates against the retrieved fragments.
+  - Citations are bound to a `block_version`; the domain check from P1-01 now validates against the retrieved fragments.
   - Reindexing is idempotent.
   - You run 5 real questions and record in the note what the full-text search misses (input to P1-09).
   - Developer's note in `docs/learning/chunking.md`.
@@ -147,7 +149,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **Covers:** RF02 (§6 "referencia directa")
 - **Acceptance criteria:**
   - A domain parser recognises the reference forms you list in the story (article number, optional bis/ter, norm by short name or number/year) and rejects ambiguous input instead of guessing.
-  - A recognised reference is resolved by an exact query on `bloque`/`version_bloque`; no embedding call.
+  - A recognised reference is resolved by an exact query on `block`/`block_version`; no embedding call.
   - Unknown norm or article returns a clear "not found", which leads to abstention, not to a model answer.
   - The chat uses the exact path when the question contains a reference and full-text search otherwise.
   - Tests with in-memory fakes for the parser and Testcontainers for the query.

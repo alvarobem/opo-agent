@@ -1,5 +1,6 @@
 package io.github.alvarobem.opoagent.tutor.adapter.out.ai;
 
+import io.github.alvarobem.opoagent.tutor.adapter.out.ai.dto.CitedAnswerDto;
 import io.github.alvarobem.opoagent.tutor.application.port.out.AnswerGeneratorPort;
 import io.github.alvarobem.opoagent.tutor.domain.Article;
 import io.github.alvarobem.opoagent.tutor.domain.FinishReason;

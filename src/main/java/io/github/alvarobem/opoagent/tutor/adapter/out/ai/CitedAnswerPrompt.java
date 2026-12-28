@@ -30,7 +30,7 @@ class CitedAnswerPrompt {
 
     String user(String question, List<Article> articles) {
         String corpus = articles.stream()
-                .map(a -> "[" + a.ref().norma() + ", art. " + a.ref().articulo() + "]\n" + a.text())
+                .map(a -> "[" + a.ref().norm() + ", art. " + a.ref().article() + "]\n" + a.text())
                 .collect(Collectors.joining("\n\n"));
         return "Articles:\n" + corpus + "\n\nQuestion:\n" + question;
     }

@@ -16,9 +16,12 @@ spring:
       chat:
         model: claude-haiku-5-5
 opo:
+  boe:
+    base-url: https://boe.es/datosabiertos/api/legislacion-consolidada
+    user-agent: opo-agent/0.1 (study project)
   chat:
     console:
       enabled: false
   smoke:
-    hola:
+    hello:
       enabled: false

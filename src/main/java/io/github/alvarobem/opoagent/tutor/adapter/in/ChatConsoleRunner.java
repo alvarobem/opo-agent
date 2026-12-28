@@ -1,6 +1,7 @@
 package io.github.alvarobem.opoagent.tutor.adapter.in;
 
 import lombok.RequiredArgsConstructor;
+import io.github.alvarobem.opoagent.tutor.application.command.AskQuestionCommand;
 import io.github.alvarobem.opoagent.tutor.application.port.in.AskQuestionUseCase;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -29,7 +30,7 @@ class ChatConsoleRunner implements ApplicationRunner {
             out.print("> ");
             String line;
             while ((line = in.readLine()) != null && !line.isBlank()) {
-                out.println(ConsoleAnswerFormatter.format(askQuestion.ask(line)));
+                out.println(ConsoleAnswerFormatter.format(askQuestion.ask(new AskQuestionCommand(line))));
                 out.print("\n> ");
             }
         } catch (IOException e) {

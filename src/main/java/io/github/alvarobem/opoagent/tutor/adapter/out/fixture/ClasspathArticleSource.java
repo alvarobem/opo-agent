@@ -36,10 +36,10 @@ class ClasspathArticleSource implements ArticleSourcePort {
     record FixtureFile(String source, List<FixtureArticle> articles) {
     }
 
-    record FixtureArticle(String norma, String articulo, LocalDate versionDate, String boeId, String text) {
+    record FixtureArticle(String norm, String article, LocalDate versionDate, String boeId, String text) {
 
         Article toDomain() {
-            return new Article(new ArticleRef(norma, articulo), versionDate, boeId, text);
+            return new Article(new ArticleRef(norm, article), versionDate, boeId, text);
         }
     }
 }
