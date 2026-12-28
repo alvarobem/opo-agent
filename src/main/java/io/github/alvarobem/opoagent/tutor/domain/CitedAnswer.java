@@ -13,7 +13,7 @@ public record CitedAnswer(String text, List<Citation> citations) {
     }
 
     /**
-     * Resolves what the model cited against the corpus. Call it only after {@link AnswerChecker#violation}
+     * Resolves what the model cited against the corpus. Call it only after {@link ModelAnswer#violation}
      * found nothing.
      *
      * @throws IllegalArgumentException if a cited article is not in {@code givenArticles}

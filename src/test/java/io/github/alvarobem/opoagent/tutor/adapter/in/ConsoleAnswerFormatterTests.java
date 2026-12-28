@@ -25,6 +25,11 @@ class ConsoleAnswerFormatterTests {
     }
 
     @Test
+    void anAbstentionIsExactlyNoLoSeWithNoCitationAndNoNotice() {
+        assertThat(ConsoleAnswerFormatter.format(new AnswerOutcome.Abstained())).isEqualTo("no lo sé");
+    }
+
+    @Test
     void aRejectedAnswerNeverShowsTheModelText() {
         String text = ConsoleAnswerFormatter.format(new AnswerOutcome.Rejected("no citations"));
 

@@ -34,6 +34,14 @@ class AskQuestionServiceTests {
     }
 
     @Test
+    void abstainWhenTheModelFindsNoSupportInTheCorpus() {
+        var service = new AskQuestionService(() -> CORPUS,
+                (question, articles) -> new ModelAnswer("Los articulos no permiten responder.", List.of()));
+
+        assertThat(service.ask("¿vacaciones?")).isEqualTo(new AnswerOutcome.Abstained());
+    }
+
+    @Test
     void doNotServeAnAnswerWhoseCitationIsNotInTheCorpus() {
         var service = new AskQuestionService(() -> CORPUS,
                 (question, articles) -> new ModelAnswer("x", List.of(new ArticleRef("Ley 39/2015", "99"))));
