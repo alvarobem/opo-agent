@@ -13,7 +13,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 3 | P1-03 | Spike: BOE API shape | plumbing | - | - | done |
 | 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | done |
 | 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | done |
-| 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | todo |
+| 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | done |
 | 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | todo |
 | 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | todo |
 | 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | todo |
@@ -124,7 +124,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-05
-- **Status:** todo
+- **Status:** done. Verified on 2026-12-28 against the real BOE: first run stored 195 blocks (Ley 39/2015, `BOE-A-2015-10565`), 267 (Ley 40/2015, `BOE-A-2015-10566`) and 210 (Constitución, `BOE-A-1978-31229`), 672 in total as the spike counted; the second run reported `0 blocks stored` and every block unchanged in the three norms, with the norms running concurrently. Version counts per norm were not recorded. Design: `block.source_updated_on` (migration V3) stores the BOE index date the block was last written for, in the same transaction as its versions. A block whose stored date equals the index date is finished and is not fetched again, so an interrupted run resumes where it stopped and a daily rerun costs two requests per norm. Assumption to confirm with real data: the BOE changes a block's index date whenever its content changes. `InitialCorpusRunner` starts one virtual thread per norm and calls `IngestNormUseCase` on each; a norm the BOE cannot serve is reported and the others still run, and the process exits with an error (`BoeAccessException` is the only failure collected). `RequestThrottle` keeps `opo.boe.min-request-interval` (350 ms) between requests. `norm.updated_at` stays informational (saved at the start of a run): resume does not depend on it, which closes the question left by P1-05. The throttle is global, so running the norms concurrently only overlaps network latency and the ceiling stays near 3 requests per second. Progress goes through `IngestionProgressPort`; the console adapter prints a line every 10 % per norm. Run: `--opo.ingestion.initial-corpus=true`; the norms are `opo.ingestion.initial-norms`.
 
 ## P1-07: Fragments and full-text search feed the chat
 
