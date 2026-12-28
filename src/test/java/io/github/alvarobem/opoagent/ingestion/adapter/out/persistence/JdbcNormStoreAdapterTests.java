@@ -46,9 +46,28 @@ class JdbcNormStoreAdapterTests {
         var block = Block.of("a135", "precepto", "Artículo 135", List.of(
                 version("texto de 1978", D1978), version("texto de 2011", D2011)));
 
-        store.saveBlock(NORM, block);
+        store.saveBlock(NORM, block, null);
 
         assertThat(store.findBlock(NORM, "a135")).contains(block);
+    }
+
+    @Test
+    void theIndexDateIsStoredWithTheBlockAndRefreshedOnTheNextSave() {
+        var block = Block.of("a1", "precepto", "Artículo 1", List.of(version("uno", D1978)));
+        assertThat(store.sourceUpdatedOn(NORM, "a1")).isEmpty();
+
+        store.saveBlock(NORM, block, D1978);
+        assertThat(store.sourceUpdatedOn(NORM, "a1")).contains(D1978);
+
+        store.saveBlock(NORM, block, D2011);
+        assertThat(store.sourceUpdatedOn(NORM, "a1")).contains(D2011);
+    }
+
+    @Test
+    void aBlockStoredWithoutAnIndexDateHasNoSourceDate() {
+        store.saveBlock(NORM, Block.of("a1", "precepto", "Artículo 1", List.of(version("uno", D1978))), null);
+
+        assertThat(store.sourceUpdatedOn(NORM, "a1")).isEmpty();
     }
 
     @Test
@@ -59,21 +78,21 @@ class JdbcNormStoreAdapterTests {
     @Test
     void savingTheSameContentTwiceKeepsTheRowCounts() {
         var block = Block.of("a1", "precepto", "Artículo 1", List.of(version("uno", D1978)));
-        store.saveBlock(NORM, block);
+        store.saveBlock(NORM, block, null);
         var before = counts();
 
         store.saveNorm(metadata("Constitución Española"));
-        store.saveBlock(NORM, block);
+        store.saveBlock(NORM, block, null);
 
         assertThat(counts()).isEqualTo(before).containsExactly(1, 1, 1);
     }
 
     @Test
     void aNewNewestVersionClosesTheOldOneAndIsAdded() {
-        store.saveBlock(NORM, Block.of("a135", "precepto", "Artículo 135", List.of(version("texto de 1978", D1978))));
+        store.saveBlock(NORM, Block.of("a135", "precepto", "Artículo 135", List.of(version("texto de 1978", D1978))), null);
 
         store.saveBlock(NORM, Block.of("a135", "precepto", "Artículo 135", List.of(
-                version("texto de 1978", D1978), version("texto de 2011", D2011))));
+                version("texto de 1978", D1978), version("texto de 2011", D2011))), null);
 
         var versions = store.findBlock(NORM, "a135").orElseThrow().versions();
         assertThat(versions).hasSize(2);
@@ -85,7 +104,7 @@ class JdbcNormStoreAdapterTests {
     @Test
     void aVersionWithoutKnownDatesIsStoredWithoutInventingThem() {
         var undated = BlockVersion.of("sin fecha", D1978, Optional.empty(), "BOE-A-X");
-        store.saveBlock(NORM, Block.of("a2", "precepto", "Artículo 2", List.of(undated)));
+        store.saveBlock(NORM, Block.of("a2", "precepto", "Artículo 2", List.of(undated)), null);
 
         var stored = store.findBlock(NORM, "a2").orElseThrow().versions().get(0);
 

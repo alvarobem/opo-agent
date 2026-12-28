@@ -21,6 +21,7 @@ class BoeLegislationAdapter implements ConsolidatedLegislationPort {
 
     private final BoeApi api;
     private final BoeXmlParser parser;
+    private final RequestThrottle throttle;
 
     @Override
     public NormMetadata metadata(String normId) {
@@ -37,7 +38,8 @@ class BoeLegislationAdapter implements ConsolidatedLegislationPort {
         return parser.block(body(() -> api.block(normId, blockId)));
     }
 
-    private static String body(Supplier<String> call) {
+    private String body(Supplier<String> call) {
+        throttle.beforeRequest();
         String body;
         try {
             body = call.get();

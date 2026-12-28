@@ -9,6 +9,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
+import java.time.Duration;
+
 @Configuration
 class BoeClientConfig {
 
@@ -16,9 +18,11 @@ class BoeClientConfig {
     ConsolidatedLegislationPort legislacionConsolidadaPort(
             RestClient.Builder builder,
             @Value("${opo.boe.base-url}") String baseUrl,
-            @Value("${opo.boe.user-agent}") String userAgent) {
+            @Value("${opo.boe.user-agent}") String userAgent,
+            @Value("${opo.boe.min-request-interval}") Duration minRequestInterval) {
         var restClient = builder.baseUrl(baseUrl).defaultHeader(HttpHeaders.USER_AGENT, userAgent).build();
-        return new BoeLegislationAdapter(boeApi(restClient), new BoeXmlParser());
+        return new BoeLegislationAdapter(boeApi(restClient), new BoeXmlParser(),
+                RequestThrottle.every(minRequestInterval));
     }
 
     static BoeApi boeApi(RestClient restClient) {
