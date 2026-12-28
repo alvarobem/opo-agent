@@ -46,7 +46,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** structured output with a JSON schema, nullable fields and semantic validation in code: CCAR-F 4.3 (prompt criteria: 4.1)
 - **Who writes the key code:** developer (prompt and the structured-output type); AI does the channel wiring, the fixture loader, the domain citation check and the failing test
 - **Depends on:** P0-03
-- **Status:** todo
+- **Status:** done
 
 ## P1-02: Abstention enforced in code
 
