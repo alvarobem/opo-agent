@@ -1,0 +1,6 @@
+{
+  "source": "test data, not real law text",
+  "articles": [
+    {"norma": "Ley 39/2015", "articulo": "21", "versionDate": "2023-01-01", "boeId": "BOE-A-2015-10565", "text": "sample text"}
+  ]
+}

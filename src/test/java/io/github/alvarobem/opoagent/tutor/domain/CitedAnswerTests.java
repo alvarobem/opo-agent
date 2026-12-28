@@ -1,0 +1,40 @@
+package io.github.alvarobem.opoagent.tutor.domain;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class CitedAnswerTests {
+
+    private static final ArticleRef ART_21 = new ArticleRef("Ley 39/2015", "21");
+    private static final ArticleRef ART_22 = new ArticleRef("Ley 39/2015", "22");
+    private static final List<Article> GIVEN = List.of(
+            new Article(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565", "text 21"),
+            new Article(ART_22, LocalDate.of(2022, 6, 1), "BOE-A-2015-10565", "text 22"));
+
+    @Test
+    void completesDateAndBoeFromTheCorpusNotFromTheModel() {
+        var answer = CitedAnswer.from(new ModelAnswer("tres meses", List.of(ART_21)), GIVEN);
+
+        assertThat(answer).isEqualTo(new CitedAnswer("tres meses",
+                List.of(new Citation(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565"))));
+    }
+
+    @Test
+    void citesEachArticleOnceEvenIfTheModelRepeatsIt() {
+        var answer = CitedAnswer.from(new ModelAnswer("x", List.of(ART_21, ART_22, ART_21)), GIVEN);
+
+        assertThat(answer.citations()).extracting(Citation::ref).containsExactly(ART_21, ART_22);
+    }
+
+    @Test
+    void refusesToResolveAnArticleThatWasNotProvided() {
+        var answer = new ModelAnswer("x", List.of(new ArticleRef("Ley 39/2015", "99")));
+
+        assertThatThrownBy(() -> CitedAnswer.from(answer, GIVEN)).isInstanceOf(IllegalArgumentException.class);
+    }
+}
