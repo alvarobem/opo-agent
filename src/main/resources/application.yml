@@ -16,6 +16,9 @@ spring:
       chat:
         model: claude-haiku-5-5
 opo:
+  rag:
+    # Size limit of a fragment in characters; a single paragraph longer than this stays alone. Run with --opo.rag.index=true
+    fragment-max-chars: 1500
   ingestion:
     # Constitución Española, Ley 39/2015 (LPAC), Ley 40/2015 (LRJSP). Run with --opo.ingestion.initial-corpus=true
     initial-norms: BOE-A-1978-31229,BOE-A-2015-10565,BOE-A-2015-10566
