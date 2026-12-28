@@ -1,0 +1,9 @@
+# Applied on top of application.yml by tests annotated with @ActiveProfiles("test").
+# Keeps runners that block on stdin or call a real model out of every Spring test context.
+opo:
+  chat:
+    console:
+      enabled: false
+  smoke:
+    hola:
+      enabled: false

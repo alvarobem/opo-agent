@@ -139,7 +139,7 @@ Design rules:
 
 - Records for values and DTOs, sealed interfaces for closed sets, pattern-matching `switch`.
 - Virtual threads for blocking I/O. No reactive stack unless an API forces it.
-- Constructor injection only. No Lombok.
+- Constructor injection only. Constructors are generated with Lombok `@RequiredArgsConstructor` in `application` and `adapter` classes; never in `domain` (records and compact constructors enforce the invariants). Put `@Value` on the field (`lombok.config` copies it to the constructor).
 - No preview features without asking.
 
 ## Naming and language
@@ -183,6 +183,7 @@ Tests need Docker (Testcontainers). With Rancher Desktop, enable administrative 
 
 ## Known gotchas
 
+- Lombok is wired through `annotationProcessorPaths` in `pom.xml`: JDK 23+ no longer runs processors found on the classpath. `lombok.config` sets `addLombokGeneratedAnnotation = false`, otherwise ArchUnit sees `lombok.Generated` as a forbidden dependency of `application`.
 - BOE block endpoint returns XML only.
 - `fecha_actualizacion` is `AAAAMMDDTHHmmSSZ` in the list and `AAAAMMDD` in the index.
 - `fecha_vigencia` is optional: handle its absence explicitly, never guess.

@@ -1,5 +1,6 @@
 package io.github.alvarobem.opoagent.tutor.application.service;
 
+import lombok.RequiredArgsConstructor;
 import io.github.alvarobem.opoagent.tutor.application.port.in.SayHolaUseCase;
 import io.github.alvarobem.opoagent.tutor.application.port.out.ModelCallPort;
 import io.github.alvarobem.opoagent.tutor.domain.HolaReport;
@@ -11,17 +12,13 @@ import java.time.Duration;
 import java.time.Instant;
 
 @Service
+@RequiredArgsConstructor
 class SayHolaService implements SayHolaUseCase {
 
     static final String PROMPT = "hola";
 
     private final ModelCallPort model;
     private final Clock clock;
-
-    SayHolaService(ModelCallPort model, Clock clock) {
-        this.model = model;
-        this.clock = clock;
-    }
 
     @Override
     public HolaReport sayHola() {

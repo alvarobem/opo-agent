@@ -44,6 +44,6 @@ class AnthropicModelCallAdapterTests {
                         ChatGenerationMetadata.builder().finishReason(finishReason).build())))
                 .metadata(ChatResponseMetadata.builder().usage(new DefaultUsage(in, out)).build())
                 .build();
-        return new AnthropicModelCallAdapter(ChatClient.builder(model));
+        return new AnthropicModelCallAdapter(ChatClient.builder(model).build());
     }
 }
