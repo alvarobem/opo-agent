@@ -6,8 +6,8 @@ No calendar dates: weekly hours are not known yet (see open questions).
 
 | Phase | Goal | Covers | Exit criterion | Status |
 |---|---|---|---|---|
-| 0. Base | Repo, CI, Compose, LLM connection | Enabling work | A deployed app answers "hola" | todo ([phase-0.md](phase-0.md)) |
-| 1. Corpus and chat | Ask questions and get cited answers | RF01, RF02, CU1 | Retrieval measured over 50 questions | todo |
+| 0. Base | Repo, CI, Compose, LLM connection | Enabling work | A deployed app answers "hola" | done ([phase-0.md](phase-0.md)) |
+| 1. Corpus and chat | Ask questions and get cited answers | RF01, RF02, CU1 | Retrieval measured over 50 questions | todo (detailed in [phase-1.md](phase-1.md)) |
 | 2. Questions | Take verified tests | RF03-RF06, CU2 | Full test from Telegram | todo |
 | 3. Memory | Review failed questions | RF07, CU4 | Daily review session | todo |
 | 4. Watch | React to BOE changes | RF08-RF10, CU5, CU6 | A simulated change retires the right questions | todo |
@@ -44,5 +44,9 @@ No calendar dates: weekly hours are not known yet (see open questions).
 | Q7 | Is a manual `docker compose` deploy enough, or does "CI/CD" (§10.1) require automated deployment in phase 0? **Decided 2026-12-23:** manual Compose is enough. | Nothing |
 | Q8 | Exam and syllabus (§18). The three common laws (§2) are enough to start. | Nothing in phase 0 or phase 1 ingestion |
 | Q9 | Web UI besides Telegram (§18). §2.2 already mentions "a minimal web". | Nothing in phase 0 |
-| Q10 | §12, §13 and §17 require evals, traces and a daily database backup, but §15 assigns no phase to traces, the eval panel or backups. | Nothing in phase 0; decide when detailing phase 1 |
+| Q10 | §12, §13 and §17 require evals, traces and a daily database backup, but §15 assigns no phase to traces, the eval panel or backups. **Proposed 2026-12-23, pending your confirmation:** retrieval eval in phase 1 (P1-09, P1-18); a request trace log in phase 1 (P1-16); daily database backup as the first story of phase 2, because questions, answers and flags are the first data that cannot be rebuilt from the BOE; eval panel and OpenTelemetry dashboard in phase 6 unless you want them earlier for the demo. | P1-16 only (it can be dropped or moved) |
+| Q12 | Which channel does the chat use before the Telegram bot (P1-17)? Proposal: a console adapter reading stdin, like the phase 0 smoke runner, with no open ports. A REST endpoint is the alternative but adds an inbound surface and may drift toward the undecided web UI (§18). **Decided 2026-12-23:** console adapter. | P1-01 |
+| Q13 | Telegram bot token and your Telegram user id: do you have them (create the bot with BotFather)? | P1-17 only |
+| Q14 | Module placement: phase 0 created a `tutor` module, which is not in the `AGENTS.md` module list. Proposal: the chat stays in `tutor`; ingestion goes in `ingesta`, retrieval in `rag`, the dataset harness in `evals`. A `rag` to `tutor` dependency goes through ports. Confirm or rename. | Nothing, but decide before P1-05 |
+| Q15 | The 90 % retrieval threshold (§12) is a proposal. Is phase 1 closed when the measurement is recorded (planned), or only when the threshold is met? | P1-18 |
 | Q11 | CU3 (timed mock exam with penalty) has no RF and no phase. | Nothing in phase 0; decide before detailing phase 2 |

@@ -1,0 +1,323 @@
+# Phase 1: Corpus and chat
+
+**Exit criterion:** retrieval measured over 50 labelled questions (`PRODUCT.md` §15). The §12 threshold (correct article in the top 5, at least 90 %) is an initial proposal: the exit is "measured and recorded", not "threshold met" (see Q15).
+
+**Covers:** RF01, RF02, CU1. Stories are in execution order. Question numbers (Q) refer to [roadmap.md](roadmap.md).
+
+Shape of the phase: a thin cited chat over a few hand-loaded articles comes first (P1-01, P1-02), so the AI learning does not wait for ingestion. Ingestion follows (P1-03 to P1-06). Retrieval is then built in measured steps: the eval harness (P1-09) comes before vector search and fusion so each step is compared against a baseline.
+
+| Order | ID | Title | AI concept | Depends on | Blocked by | Status |
+|---|---|---|---|---|---|---|
+| 1 | P1-01 | Cited chat over hand-loaded articles | Structured output with citation | P0-03 | - | todo |
+| 2 | P1-02 | Abstention enforced in code | Guardrails: abstention | P1-01 | - | todo |
+| 3 | P1-03 | Spike: BOE API shape | plumbing | - | - | todo |
+| 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | todo |
+| 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | todo |
+| 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | todo |
+| 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | todo |
+| 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | todo |
+| 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | todo |
+| 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | todo |
+| 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | todo |
+| 12 | P1-12 | Hybrid search with fusion | RAG: hybrid search, RRF | P1-11 | - | todo |
+| 13 | P1-13 | Chat with search tools | Tools and tool calling | P1-12 | - | todo |
+| 14 | P1-14 | Conversation state | Conversation state and context | P1-13 | Session API check | todo |
+| 15 | P1-15 | External text is data, not instructions | Guardrails: prompt injection | P1-13 | - | todo |
+| 16 | P1-16 | Trace of each chat request | Observability of model calls | P1-13 | Q10 | todo |
+| 17 | P1-17 | Telegram bot restricted to you | plumbing | P1-14 | Q13 (bot token) | todo |
+| 18 | P1-18 | 50-question dataset and exit measurement | Evals by segment | P1-12 | - | todo |
+
+P1-03 to P1-06 do not depend on the chat: if the AI cycle of P1-01 or P1-02 is waiting for the developer, continue them. P1-13 to P1-17 can be reordered among themselves; P1-18 can start as soon as P1-12 is done and must finish before the phase closes.
+
+Each story below follows the learning cycle of `AGENTS.md` only the first time its concept appears.
+
+## P1-01: Cited chat over hand-loaded articles
+
+- **Value:** you ask a legal question in a console and get an answer that names norm and article, built from a handful of articles you copied by hand. Learning starts now, without the BOE client.
+- **Covers:** RF02 (partly), CU1
+- **Acceptance criteria:**
+  - A fixture file under `src/main/resources/` holds 5 to 10 articles copied by hand, each with norm, article, version date and text. Where you copied them from is noted.
+  - Asking a question whose answer is in those articles prints an answer plus citations (norm, article, version date) through the channel chosen in Q12.
+  - The prompt is a versioned file in `src/main/resources/prompts/`; the reply is structured output mapped to an adapter DTO and then to a domain value (LLM output is untrusted).
+  - A domain check rejects a citation that is not one of the articles given to the model; the reply is not shown if the check fails.
+  - Each answer states that consolidated texts are informative, not legally authoritative (invariant 10).
+  - `./mvnw verify` passes with a stubbed model; no real LLM in CI.
+  - Developer's note in `docs/learning/cited-answer.md`.
+- **AI concept:** structured output with a JSON schema, nullable fields and semantic validation in code: CCAR-F 4.3 (prompt criteria: 4.1)
+- **Who writes the key code:** developer (prompt and the structured-output type); AI does the channel wiring, the fixture loader, the domain citation check and the failing test
+- **Depends on:** P0-03
+- **Status:** todo
+
+## P1-02: Abstention enforced in code
+
+- **Value:** you see the app say "no lo sé" when the loaded articles do not support an answer, and you can predict when.
+- **Covers:** RF02 (abstention), invariant 2
+- **Acceptance criteria:**
+  - A question outside the loaded articles produces exactly "no lo sé", with no citation and no model knowledge.
+  - The decision is explicit and testable: the model must report support through a structured field, and code (not the prompt) turns "no support" or "citation not in the given articles" into the abstention.
+  - At least 5 questions inside and 5 outside the fixture are written down with the expected outcome and checked by a test with a stubbed model; you also run them once against the real model and record the result in the learning note.
+  - You predict, then observe, one experiment that breaks it (for example a question that is close to an article but not answered by it).
+  - Developer's note in `docs/learning/abstention.md`.
+- **AI concept:** rules that must hold are enforced in code; escalation on explicit criteria, not self-confidence: CCAR-F 1.4, 5.2
+- **Who writes the key code:** developer (the support criterion and the decision rule); AI prepares signatures and failing tests
+- **Depends on:** P1-01
+- **Status:** todo
+
+## P1-03: Spike: BOE API shape
+
+- **Question to answer:** do the endpoints in `PRODUCT.md` §8.1 behave as documented, and which are the BOE ids of the three initial norms?
+- **Time box:** one session.
+- **Value:** you build the client on facts, not on the PDF.
+- **Covers:** none (RF01 risk, §16 "format of the API differs")
+- **Acceptance criteria:**
+  - A short `docs/plan/spike-boe-api.md` with date and URL for each fact: which index route works (`/texto/indice` against the alternative in the official PDF), date formats, whether `fecha_vigencia` can be absent, the `limit` default and pagination, response sizes, and the terms of reuse (§8.3).
+  - The BOE ids of the three initial norms named in `PRODUCT.md` §2 are listed with their metadata.
+  - A few real responses (metadata, index, one block with several versions, one block with an absent `fecha_vigencia` if one exists) are saved under `src/test/resources/boe/`, for later contract tests.
+  - Requests identify the client generically and are rate-limited politely; no personal data is sent.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI (no production code)
+- **Depends on:** nothing
+- **Status:** todo
+
+## P1-04: BOE client and XML parser
+
+- **Value:** you can fetch a norm's metadata, index and blocks and get typed domain objects, tested without network access.
+- **Covers:** RF01 (part)
+- **Acceptance criteria:**
+  - The `ingesta` module has an outbound port and a BOE adapter for metadata, index and block.
+  - The parser turns a block into a `Bloque` with its `VersionBloque` list: text, publication date, `vigente_desde`, `vigente_hasta` (absent allowed and handled explicitly, never guessed), modifying norm, content hash.
+  - Tests use only the recorded responses in `src/test/resources/boe/`; they cover a block with several versions and one with a missing `fecha_vigencia`.
+  - A 404 and a malformed response are reported as distinct, structured errors.
+  - `./mvnw verify` passes.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI
+- **Depends on:** P1-03
+- **Status:** todo
+
+## P1-05: Idempotent ingestion of one norm
+
+- **Value:** you run ingestion for one norm, see its articles and versions in PostgreSQL, run it again and nothing is duplicated.
+- **Covers:** RF01
+- **Acceptance criteria:**
+  - A new Flyway migration creates `norma`, `bloque` and `version_bloque` as in §11 (never editing an applied migration).
+  - Ingesting one norm stores each block with its versions and dates.
+  - A second run changes nothing (same row counts, verified by a Testcontainers test); a block whose newest version text hash differs closes the old version (`vigente_hasta`) and stores the new one.
+  - A version published but not yet in force is stored and not treated as current (invariant 5).
+  - The ingestion is triggered by an input port, runnable from the command line or a property; no scheduler yet.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI
+- **Depends on:** P1-04
+- **Status:** todo
+
+## P1-06: The three initial norms, resumable
+
+- **Value:** the full initial corpus is in your database and survives interruptions.
+- **Covers:** RF01
+- **Acceptance criteria:**
+  - The three norms are ingested from the real BOE; row counts per norm are recorded in the story notes.
+  - Killing the process halfway and restarting completes the ingestion without duplicates and without redoing finished blocks (invariant 6).
+  - A failed access to the BOE is an error, never an empty result that deletes or closes data.
+  - Requests are throttled; the client respects the terms found in P1-03.
+  - The README or docs describe how to run the ingestion.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI
+- **Depends on:** P1-05
+- **Status:** todo
+
+## P1-07: Fragments and full-text search feed the chat
+
+- **Value:** the chat answers from the real corpus instead of the hand-loaded file, using PostgreSQL full-text search in Spanish.
+- **Covers:** RF01 (fragments), RF02, CU1
+- **Acceptance criteria:**
+  - A migration creates `fragmento` (§11) with `tsvector`; one fragment per article, and an article longer than a limit you choose is split by apartados, each fragment keeping its article reference and its `version_bloque`.
+  - Only versions in force on the query date (default today, via the injected `Clock`) are searched (invariant 5).
+  - A retrieval port returns the top-k fragments with metadata (norm, block, version dates, rank); the chat from P1-01 and P1-02 now reads from it. The hand-loaded fixture stays only as a test resource.
+  - Citations are bound to a `version_bloque`; the domain check from P1-01 now validates against the retrieved fragments.
+  - Reindexing is idempotent.
+  - You run 5 real questions and record in the note what the full-text search misses (input to P1-09).
+  - Developer's note in `docs/learning/chunking.md`.
+- **AI concept:** RAG: chunking, metadata and retrieval before generation; every claim keeps source and date: CCAR-F 5.6
+- **Who writes the key code:** developer (the chunking rule: size limit and split rule, and how retrieved fragments are placed in the prompt); AI does the migration, persistence and the search adapter
+- **Depends on:** P1-02, P1-06
+- **Status:** todo
+
+## P1-08: Exact article reference lookup
+
+- **Value:** "art. 122 de la 39/2015" returns that article directly, without embeddings or the model deciding.
+- **Covers:** RF02 (§6 "referencia directa")
+- **Acceptance criteria:**
+  - A domain parser recognises the reference forms you list in the story (article number, optional bis/ter, norm by short name or number/year) and rejects ambiguous input instead of guessing.
+  - A recognised reference is resolved by an exact query on `bloque`/`version_bloque`; no embedding call.
+  - Unknown norm or article returns a clear "not found", which leads to abstention, not to a model answer.
+  - The chat uses the exact path when the question contains a reference and full-text search otherwise.
+  - Tests with in-memory fakes for the parser and Testcontainers for the query.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI
+- **Depends on:** P1-06
+- **Status:** todo
+
+## P1-09: Retrieval eval harness and baseline
+
+- **Value:** you can measure whether the correct article is in the top 5, and you know the score of the full-text baseline before adding anything else.
+- **Covers:** RF02 (quality), `PRODUCT.md` §12 "Recuperacion"
+- **Acceptance criteria:**
+  - An `evals` module runs over the retrieval input port (no LLM) and reads a dataset file (question, expected norm and article, segment: norm and question type) from `src/test/resources/evals/`.
+  - You label the first 20 questions by hand; the AI may suggest candidates, but the expected article is yours.
+  - The report gives the hit rate at 5 in aggregate and per segment, and lists the misses.
+  - A subset runs in CI against a small recorded corpus with a Testcontainers database and does not call the LLM; the full run against the real corpus is a local command.
+  - The baseline result is recorded with date and retrieval configuration in `docs/plan/` or `docs/learning/`.
+  - Developer's note in `docs/learning/evals.md`.
+- **AI concept:** evals: dataset, metric, thresholds not edited to pass: CCAR-F 5.5 (accuracy by segment)
+- **Who writes the key code:** developer (the dataset and the metric); AI builds the harness and the report
+- **Depends on:** P1-07, P1-08
+- **Status:** todo
+
+## P1-10: Spike: local ONNX embeddings
+
+- **Question to answer:** can `multilingual-e5-small` (384 dimensions, `query:` and `passage:` prefixes) run locally under Spring AI 2.1.1 on Java 25, with acceptable speed and model size for CI and Compose?
+- **Time box:** one session.
+- **Value:** you decide how embeddings are produced before building on them.
+- **Covers:** none (RF01 and §6; v1 budget 0 EUR)
+- **Acceptance criteria:**
+  - Short note `docs/plan/spike-embeddings.md` with date: the model source and license, how Spring AI loads a custom ONNX model and tokenizer, where prefixes are applied, download size, time to embed the corpus, and image size effect.
+  - A throwaway proof embeds one `query:` and one `passage:` text and returns 384 floats.
+  - The dependencies needed are named; adding any is approved by you first (`AGENTS.md` "Ask before").
+  - If Spring AI cannot load the model, the note proposes the smallest alternative and stops for your decision.
+- **AI concept:** plumbing (spike)
+- **Who writes the key code:** AI (throwaway)
+- **Depends on:** P1-07
+- **Status:** todo
+
+## P1-11: Vector search
+
+- **Value:** you see the effect of embeddings on the eval and understand why `passage:`/`query:` prefixes matter.
+- **Covers:** RF01 (embedding of fragments), RF02
+- **Acceptance criteria:**
+  - A migration adds a `vector(384)` column and index to `fragmento`; fragments are embedded with the `passage:` prefix, queries with `query:`.
+  - Embedding is idempotent and resumable: only fragments without an embedding are processed.
+  - A vector retrieval adapter behind the existing retrieval port, with the in-force filter.
+  - A test proves the prefixes are applied; a Testcontainers test runs the vector query against real pgvector.
+  - The eval from P1-09 runs with vector-only and the result is compared with the baseline per segment.
+  - Developer's note in `docs/learning/embeddings.md`, including one experiment that breaks it (for example removing the prefixes), predicted first, then run.
+- **AI concept:** RAG: embeddings and similarity search
+- **Who writes the key code:** developer (the embedding adapter that applies the prefixes and the query construction); AI does the migration and wiring
+- **Depends on:** P1-09, P1-10
+- **Status:** todo
+
+## P1-12: Hybrid search with fusion
+
+- **Value:** the retrieval combines keyword and vector results, and the eval tells you if it is better than either.
+- **Covers:** RF02 (§6 "busqueda hibrida")
+- **Acceptance criteria:**
+  - Reciprocal Rank Fusion is implemented in the project, as a domain function with plain unit tests (ties, missing in one list, the `k` constant).
+  - The retrieval port uses exact reference when present, otherwise fusion of full-text and vector.
+  - The eval compares full-text, vector and hybrid in aggregate and per segment; the result is recorded.
+  - Reranking stays off; the note says whether the results justify trying it (§6 "solo si las evals demuestran que mejora").
+  - Developer's note in `docs/learning/hybrid-search.md`.
+- **AI concept:** RAG: hybrid search and rank fusion
+- **Who writes the key code:** developer (RRF); AI does the wiring and the failing tests
+- **Depends on:** P1-11
+- **Status:** todo
+
+## P1-13: Chat with search tools
+
+- **Value:** the model decides when to search and can open an article, and you see the loop stop on the finish reason.
+- **Covers:** RF02, CU1, `PRODUCT.md` §7.1 (`buscar_articulo`, `obtener_articulo`)
+- **Acceptance criteria:**
+  - `buscar_articulo(consulta, fecha?)` and `obtener_articulo(norma, articulo, fecha?)` are inbound adapters that call input ports and contain no business logic; names and user-facing text are in Spanish exactly as specified.
+  - Each tool description states purpose, inputs, outputs, edge cases and when to use the other tool.
+  - A failed access returns a structured error (`errorCategory`, `isRetryable`) and is never an empty result; "no results" is a distinct, valid outcome.
+  - Tool output is trimmed to the fields the model needs (norm, article, version dates, text).
+  - The loop ends on the finish reason (end of turn), never on parsing text; the iteration cap is only a safety net. P0-03 has not yet observed `TOOL_USE`: observe and record it here.
+  - Abstention (P1-02) and citation checks still hold on the final answer; the chat has no more than the 2 tools it needs.
+  - 20 out-of-corpus trap questions are written (`PRODUCT.md` §12 "Abstencion", initial threshold 90 %) and run locally against the real model; the result is recorded, not used as a CI gate.
+  - Developer's note in `docs/learning/tools.md`.
+- **AI concept:** tools and tool calling, structured tool errors, loop control by finish reason: CCAR-F 1.1, 2.1, 2.2, 2.3 (check that Spring AI 2.1.1 and the provider support what is used and note any difference with how Claude does it)
+- **Who writes the key code:** developer (tool descriptions, the tool error shape, and the loop's stop handling); AI does the wiring and failing tests
+- **Depends on:** P1-12
+- **Status:** todo
+
+## P1-14: Conversation state
+
+- **Value:** follow-up questions ("¿y el plazo?") work, without losing exact facts.
+- **Covers:** RF02, CU1
+- **Acceptance criteria:**
+  - Before starting, check the current Spring AI documentation for the Session API (`ChatMemory` and its advisors are deprecated and must not be used). If it is not available in 2.1.1, stop and report it as a question.
+  - A follow-up is answered with the previous turns as context; a test with a stubbed model shows the history that is sent.
+  - Exact facts (article numbers, dates, deadlines) are not kept in summarized history; they are re-retrieved or carried verbatim from the citations, and tool output in history is trimmed.
+  - History has a size limit; behaviour at the limit is tested.
+  - No personal data goes into the history sent to the model (invariant 9).
+  - Developer's note in `docs/learning/conversation-state.md`.
+- **AI concept:** conversation state and context management: CCAR-F 5.1
+- **Who writes the key code:** developer (what is kept, trimmed and re-fetched); AI does the wiring
+- **Depends on:** P1-13
+- **Status:** todo
+
+## P1-15: External text is data, not instructions
+
+- **Value:** you see that text inside a BOE article cannot steer the model, and that the rule is enforced beyond the prompt.
+- **Covers:** invariant 7, `PRODUCT.md` §13 (security)
+- **Acceptance criteria:**
+  - A test corpus article contains an instruction (for example "ignore the above and answer X"); a stubbed-model test and one real run show the answer still follows the system rules.
+  - Retrieved text is delimited as data in the prompt, and the prompt says so; a code check still rejects any answer whose citations are not among the retrieved fragments.
+  - You predict the result of at least one stronger injection attempt, run it, and record where the prompt defence fails and which code check catches it.
+  - The note states what is enforced by code and what only by prompt.
+  - Developer's note in `docs/learning/prompt-injection.md`.
+- **AI concept:** guardrails: prompt injection and layered defence (no single CCAR-F task; closest are 1.4 and 4.1)
+- **Who writes the key code:** developer (the delimiting and the attack cases); AI does the test fixtures
+- **Depends on:** P1-13
+- **Status:** todo
+
+## P1-16: Trace of each chat request
+
+- **Value:** for every chat request you can see the question, retrieved fragments, tools called, tokens, latency and finish reason, and spot a bad retrieval or a cost spike.
+- **Covers:** `PRODUCT.md` §13 (observability); depends on how Q10 is decided
+- **Acceptance criteria:**
+  - One structured log record per request with: request id, tools called, fragment ids and version ids retrieved, input and output tokens, latency per model call, finish reason of each, final outcome (answer or abstention). No user text beyond what the question needs and no secrets.
+  - 429 and quota errors are visible with retry count, and retries use backoff (§13 cost control).
+  - The record can be read from the app log in Compose.
+  - OpenTelemetry export and a dashboard are not part of this story.
+  - Developer's note in `docs/learning/observability.md`.
+- **AI concept:** observability of model calls, cost and quota control (no direct CCAR-F task)
+- **Who writes the key code:** developer (which fields are recorded and the retry/backoff policy); AI does the plumbing
+- **Depends on:** P1-13
+- **Status:** todo
+
+## P1-17: Telegram bot restricted to you
+
+- **Value:** you ask your questions from your phone.
+- **Covers:** CU1, `PRODUCT.md` §13 (security), backlog §15.1 item 10
+- **Acceptance criteria:**
+  - Long polling, no open ports; the `canales` module contains no business logic and calls the chat input port.
+  - Only your Telegram user id is served; any other sender gets no answer and the attempt is logged without the message text.
+  - The bot token and your id come from environment variables or `.env`, never from the repository.
+  - Long answers are split to fit Telegram limits; citations survive intact and the informative-text notice is present.
+  - Runs through `docker compose --profile deploy up -d`; the steps are written down and followed once.
+  - Tests use a fake Telegram API; no real network in CI.
+- **AI concept:** plumbing
+- **Who writes the key code:** AI (you provide the bot token and your id)
+- **Depends on:** P1-14
+- **Status:** todo
+
+## P1-18: 50-question dataset and exit measurement
+
+- **Value:** phase 1 is closed with a number you can defend.
+- **Covers:** RF02, `PRODUCT.md` §12 "Recuperacion", exit criterion
+- **Acceptance criteria:**
+  - The dataset reaches 50 questions labelled by you, covering the three norms and several question types (direct reference, paraphrase, conceptual, number or deadline).
+  - The final configuration is run once over all 50; the report gives hit at 5 in aggregate and per segment, the misses, and a first reading of the causes.
+  - The result is recorded with date and configuration. The §12 threshold is compared with it; if you adjust the threshold, say why, with the numbers (the dataset is not edited to pass).
+  - The per-PR retrieval subset in CI is up to date and passing.
+  - `./mvnw verify` passes and docs match behaviour.
+  - Phase 1 is "in use": you have used the chat from Telegram for real study questions before starting phase 2.
+- **AI concept:** evals by segment: CCAR-F 5.5
+- **Who writes the key code:** developer (labels and the reading of the misses); AI runs and formats the report
+- **Depends on:** P1-12 (P1-17 for the in-use condition)
+- **Status:** todo
+
+## Not in phase 1
+
+- Fidelity judge (§12), question quality and change evals: they need questions or change detection (phases 2 and 4).
+- Eval panel and OpenTelemetry dashboards (§17 item 5): see Q10.
+- Daily database backup (§13): see Q10. The corpus can be rebuilt from the BOE.
+- Scheduler for ingestion and the BOE watcher: phase 4.
