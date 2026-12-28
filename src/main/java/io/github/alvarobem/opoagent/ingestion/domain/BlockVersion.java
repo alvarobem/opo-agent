@@ -48,6 +48,11 @@ public record BlockVersion(
                 hash(text));
     }
 
+    /** Published but not yet in force on {@code date}: its start is known and later. An unknown start is not pending. */
+    public boolean isPendingOn(LocalDate date) {
+        return inForceFrom.isPresent() && inForceFrom.get().isAfter(date);
+    }
+
     BlockVersion endingAt(LocalDate end) {
         return new BlockVersion(text, publicationDate, inForceFrom, Optional.of(end), amendingNormId,
                 contentHash);
