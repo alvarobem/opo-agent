@@ -4,9 +4,9 @@ import java.time.Duration;
 import java.util.Objects;
 
 /** The model reply to the smoke call, with the latency measured around it. */
-public record HolaReport(ModelReply reply, Duration latency) {
+public record HelloReport(ModelReply reply, Duration latency) {
 
-    public HolaReport {
+    public HelloReport {
         Objects.requireNonNull(reply, "reply");
         Objects.requireNonNull(latency, "latency");
     }

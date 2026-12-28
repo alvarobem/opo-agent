@@ -1,11 +1,11 @@
 package io.github.alvarobem.opoagent.tutor.domain;
 
 /** Identifies one article of one norm, e.g. {@code Ley 39/2015} article {@code 21}. */
-public record ArticleRef(String norma, String articulo) {
+public record ArticleRef(String norm, String article) {
 
     public ArticleRef {
-        norma = requireText(norma, "norma");
-        articulo = requireText(articulo, "articulo");
+        norm = requireText(norm, "norm");
+        article = requireText(article, "article");
     }
 
     private static String requireText(String value, String name) {

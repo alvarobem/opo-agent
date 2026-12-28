@@ -5,5 +5,5 @@ opo:
     console:
       enabled: false
   smoke:
-    hola:
+    hello:
       enabled: false

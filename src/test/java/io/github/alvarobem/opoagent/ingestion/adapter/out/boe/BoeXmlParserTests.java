@@ -17,78 +17,78 @@ class BoeXmlParserTests {
 
     @Test
     void parsesASingleVersionBlock() throws IOException {
-        var bloque = parser.bloque(Fixtures.read("bloque-BOE-A-1978-31229-a14.xml"));
+        var block = parser.block(Fixtures.read("bloque-BOE-A-1978-31229-a14.xml"));
 
-        assertThat(bloque.id()).isEqualTo("a14");
-        assertThat(bloque.tipo()).isEqualTo("precepto");
-        assertThat(bloque.titulo()).isEqualTo("Artículo 14");
-        assertThat(bloque.versiones()).hasSize(1);
-        var version = bloque.versiones().get(0);
-        assertThat(version.texto()).startsWith("Artículo 14\n").contains("Los españoles son iguales ante la ley");
-        assertThat(version.fechaPublicacion()).isEqualTo(LocalDate.of(1978, 12, 29));
-        assertThat(version.vigenteDesde()).contains(LocalDate.of(1978, 12, 29));
-        assertThat(version.vigenteHasta()).isEmpty();
-        assertThat(version.normaModificadora()).isEqualTo("BOE-A-1978-31229");
+        assertThat(block.id()).isEqualTo("a14");
+        assertThat(block.type()).isEqualTo("precepto");
+        assertThat(block.title()).isEqualTo("Artículo 14");
+        assertThat(block.versions()).hasSize(1);
+        var version = block.versions().get(0);
+        assertThat(version.text()).startsWith("Artículo 14\n").contains("Los españoles son iguales ante la ley");
+        assertThat(version.publicationDate()).isEqualTo(LocalDate.of(1978, 12, 29));
+        assertThat(version.inForceFrom()).contains(LocalDate.of(1978, 12, 29));
+        assertThat(version.inForceUntil()).isEmpty();
+        assertThat(version.amendingNormId()).isEqualTo("BOE-A-1978-31229");
         assertThat(version.contentHash()).hasSize(64);
     }
 
     @Test
     void parsesABlockWithSeveralVersionsAndDropsFootnotes() throws IOException {
-        var bloque = parser.bloque(Fixtures.read("bloque-BOE-A-1978-31229-a135-multiversion.xml"));
+        var block = parser.block(Fixtures.read("bloque-BOE-A-1978-31229-a135-multiversion.xml"));
 
-        assertThat(bloque.versiones()).hasSizeGreaterThanOrEqualTo(2);
-        var original = bloque.versiones().get(0);
-        var reform = bloque.versiones().get(1);
-        assertThat(original.normaModificadora()).isEqualTo("BOE-A-1978-31229");
-        assertThat(reform.normaModificadora()).isEqualTo("BOE-A-2011-15210");
-        assertThat(original.vigenteHasta()).contains(LocalDate.of(2011, 9, 27));
-        assertThat(reform.vigenteDesde()).contains(LocalDate.of(2011, 9, 27));
+        assertThat(block.versions()).hasSizeGreaterThanOrEqualTo(2);
+        var original = block.versions().get(0);
+        var reform = block.versions().get(1);
+        assertThat(original.amendingNormId()).isEqualTo("BOE-A-1978-31229");
+        assertThat(reform.amendingNormId()).isEqualTo("BOE-A-2011-15210");
+        assertThat(original.inForceUntil()).contains(LocalDate.of(2011, 9, 27));
+        assertThat(reform.inForceFrom()).contains(LocalDate.of(2011, 9, 27));
         assertThat(original.contentHash()).isNotEqualTo(reform.contentHash());
-        assertThat(reform.texto()).doesNotContain("Se modifica por el art. único").doesNotContain("Ref. BOE");
+        assertThat(reform.text()).doesNotContain("Se modifica por el art. único").doesNotContain("Ref. BOE");
     }
 
     @Test
     void aMissingFechaVigenciaIsAbsentNotGuessed() throws IOException {
-        var bloque = parser.bloque(Fixtures.read("bloque-synthetic-sin-fecha-vigencia.xml"));
+        var block = parser.block(Fixtures.read("bloque-synthetic-sin-fecha-vigencia.xml"));
 
-        var last = bloque.versiones().get(1);
-        assertThat(last.vigenteDesde()).isEmpty();
-        assertThat(last.fechaPublicacion()).isEqualTo(LocalDate.of(1950, 1, 1));
-        assertThat(bloque.versiones().get(0).vigenteHasta()).isEmpty();
+        var last = block.versions().get(1);
+        assertThat(last.inForceFrom()).isEmpty();
+        assertThat(last.publicationDate()).isEqualTo(LocalDate.of(1950, 1, 1));
+        assertThat(block.versions().get(0).inForceUntil()).isEmpty();
     }
 
     @Test
     void parsesMetadata() throws IOException {
-        var metadatos = parser.metadatos(Fixtures.read("metadatos-BOE-A-1978-31229.xml"));
+        var metadata = parser.metadata(Fixtures.read("metadatos-BOE-A-1978-31229.xml"));
 
-        assertThat(metadatos.id()).isEqualTo("BOE-A-1978-31229");
-        assertThat(metadatos.titulo()).isEqualTo("Constitución Española.");
-        assertThat(metadatos.rango()).isEqualTo("Constitución");
-        assertThat(metadatos.fechaPublicacion()).isEqualTo(LocalDate.of(1978, 12, 29));
-        assertThat(metadatos.fechaVigencia()).contains(LocalDate.of(1978, 12, 29));
-        assertThat(metadatos.fechaActualizacion()).isEqualTo(Instant.parse("2026-11-04T09:17:15Z"));
-        assertThat(metadatos.derogada()).isFalse();
-        assertThat(metadatos.anulada()).isFalse();
-        assertThat(metadatos.urlHtmlConsolidada()).isEqualTo("https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229");
+        assertThat(metadata.id()).isEqualTo("BOE-A-1978-31229");
+        assertThat(metadata.title()).isEqualTo("Constitución Española.");
+        assertThat(metadata.rank()).isEqualTo("Constitución");
+        assertThat(metadata.publicationDate()).isEqualTo(LocalDate.of(1978, 12, 29));
+        assertThat(metadata.inForceFrom()).contains(LocalDate.of(1978, 12, 29));
+        assertThat(metadata.updatedAt()).isEqualTo(Instant.parse("2026-11-04T09:17:15Z"));
+        assertThat(metadata.repealed()).isFalse();
+        assertThat(metadata.annulled()).isFalse();
+        assertThat(metadata.consolidatedHtmlUrl()).isEqualTo("https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229");
     }
 
     @Test
     void metadataWithoutFechaVigenciaIsAllowed() throws IOException {
-        var metadatos = parser.metadatos(Fixtures.read("metadatos-synthetic-sin-fecha-vigencia.xml"));
+        var metadata = parser.metadata(Fixtures.read("metadatos-synthetic-sin-fecha-vigencia.xml"));
 
-        assertThat(metadatos.fechaVigencia()).isEmpty();
+        assertThat(metadata.inForceFrom()).isEmpty();
     }
 
     @Test
     void parsesTheIndexWithItsOwnDateFormat() throws IOException {
-        var indice = parser.indice("BOE-A-2008-7919", Fixtures.read("indice-BOE-A-2008-7919.xml"));
+        var index = parser.index("BOE-A-2008-7919", Fixtures.read("indice-BOE-A-2008-7919.xml"));
 
-        assertThat(indice.normaId()).isEqualTo("BOE-A-2008-7919");
-        assertThat(indice.entradas()).hasSize(4);
-        assertThat(indice.entradas().get(0).bloqueId()).isEqualTo("no");
-        assertThat(indice.entradas().get(0).titulo()).isEmpty();
-        assertThat(indice.entradas().get(0).fechaActualizacion()).isEqualTo(LocalDate.of(2026, 11, 9));
-        assertThat(indice.entradas().get(1).titulo()).isEqualTo("[preambulo]");
+        assertThat(index.normId()).isEqualTo("BOE-A-2008-7919");
+        assertThat(index.entries()).hasSize(4);
+        assertThat(index.entries().get(0).blockId()).isEqualTo("no");
+        assertThat(index.entries().get(0).title()).isEmpty();
+        assertThat(index.entries().get(0).updatedOn()).isEqualTo(LocalDate.of(2026, 11, 9));
+        assertThat(index.entries().get(1).title()).isEqualTo("[preambulo]");
     }
 
     @Test
@@ -101,7 +101,7 @@ class BoeXmlParserTests {
                 "<response><data><bloque id=\"a1\" tipo=\"precepto\" titulo=\"t\">"
                         + "<version id_norma=\"BOE-A-1\" fecha_publicacion=\"2020-01-01\"><p>x</p></version>"
                         + "</bloque></data></response>"}) {
-            assertThatThrownBy(() -> parser.bloque(body))
+            assertThatThrownBy(() -> parser.block(body))
                     .as(body)
                     .isInstanceOfSatisfying(BoeAccessException.class,
                             e -> assertThat(e.kind()).isEqualTo(Kind.MALFORMED_RESPONSE));
@@ -113,7 +113,7 @@ class BoeXmlParserTests {
         var xxe = "<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY x SYSTEM \"file:///etc/passwd\">]>"
                 + "<response><data><bloque id=\"a1\" tipo=\"p\" titulo=\"&x;\"/></data></response>";
 
-        assertThatThrownBy(() -> parser.bloque(xxe))
+        assertThatThrownBy(() -> parser.block(xxe))
                 .isInstanceOfSatisfying(BoeAccessException.class,
                         e -> assertThat(e.kind()).isEqualTo(Kind.MALFORMED_RESPONSE));
     }

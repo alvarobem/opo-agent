@@ -21,19 +21,19 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-class BoeLegislacionAdapterTests {
+class BoeLegislationAdapterTests {
 
     private static final String BASE = "https://boe.test/api";
 
     private MockRestServiceServer server;
-    private BoeLegislacionAdapter client;
+    private BoeLegislationAdapter client;
 
     @BeforeEach
     void setUp() {
         var builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
         var restClient = builder.baseUrl(BASE).defaultHeader(HttpHeaders.USER_AGENT, "test-agent").build();
-        client = new BoeLegislacionAdapter(BoeClientConfig.boeApi(restClient), new BoeXmlParser());
+        client = new BoeLegislationAdapter(BoeClientConfig.boeApi(restClient), new BoeXmlParser());
     }
 
     @Test
@@ -44,7 +44,7 @@ class BoeLegislacionAdapterTests {
                 .andExpect(header(HttpHeaders.USER_AGENT, "test-agent"))
                 .andRespond(withSuccess(Fixtures.read("bloque-BOE-A-1978-31229-a14.xml"), MediaType.APPLICATION_XML));
 
-        assertThat(client.bloque("BOE-A-1978-31229", "a14").id()).isEqualTo("a14");
+        assertThat(client.block("BOE-A-1978-31229", "a14").id()).isEqualTo("a14");
         server.verify();
     }
 
@@ -55,8 +55,8 @@ class BoeLegislacionAdapterTests {
         server.expect(requestTo(BASE + "/id/BOE-A-2008-7919/texto/indice"))
                 .andRespond(withSuccess(Fixtures.read("indice-BOE-A-2008-7919.xml"), MediaType.APPLICATION_XML));
 
-        assertThat(client.metadatos("BOE-A-1978-31229").id()).isEqualTo("BOE-A-1978-31229");
-        assertThat(client.indice("BOE-A-2008-7919").entradas()).hasSize(4);
+        assertThat(client.metadata("BOE-A-1978-31229").id()).isEqualTo("BOE-A-1978-31229");
+        assertThat(client.index("BOE-A-2008-7919").entries()).hasSize(4);
     }
 
     @Test
@@ -65,7 +65,7 @@ class BoeLegislacionAdapterTests {
                 .andRespond(withStatus(HttpStatus.NOT_FOUND).contentType(MediaType.APPLICATION_XML)
                         .body(Fixtures.read("error-404.xml")));
 
-        assertThatThrownBy(() -> client.metadatos("BOE-A-0000-0"))
+        assertThatThrownBy(() -> client.metadata("BOE-A-0000-0"))
                 .isInstanceOfSatisfying(BoeAccessException.class, e -> {
                     assertThat(e.kind()).isEqualTo(Kind.NOT_FOUND);
                     assertThat(e.isRetryable()).isFalse();
@@ -76,7 +76,7 @@ class BoeLegislacionAdapterTests {
     void aServerErrorIsUnavailableAndRetryable() {
         server.expect(requestTo(BASE + "/id/BOE-A-1/texto/bloque/a1")).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
 
-        assertThatThrownBy(() -> client.bloque("BOE-A-1", "a1"))
+        assertThatThrownBy(() -> client.block("BOE-A-1", "a1"))
                 .isInstanceOfSatisfying(BoeAccessException.class, e -> {
                     assertThat(e.kind()).isEqualTo(Kind.UNAVAILABLE);
                     assertThat(e.isRetryable()).isTrue();
@@ -87,7 +87,7 @@ class BoeLegislacionAdapterTests {
     void aBadRequestIsRejectedAndNotRetryable() {
         server.expect(requestTo(BASE + "/id/BOE-A-1/texto/indice")).andRespond(withStatus(HttpStatus.BAD_REQUEST));
 
-        assertThatThrownBy(() -> client.indice("BOE-A-1"))
+        assertThatThrownBy(() -> client.index("BOE-A-1"))
                 .isInstanceOfSatisfying(BoeAccessException.class, e -> {
                     assertThat(e.kind()).isEqualTo(Kind.REJECTED);
                     assertThat(e.isRetryable()).isFalse();
@@ -101,7 +101,7 @@ class BoeLegislacionAdapterTests {
                     throw new java.net.SocketTimeoutException("timeout");
                 });
 
-        assertThatThrownBy(() -> client.metadatos("BOE-A-1"))
+        assertThatThrownBy(() -> client.metadata("BOE-A-1"))
                 .isInstanceOfSatisfying(BoeAccessException.class,
                         e -> assertThat(e.kind()).isEqualTo(Kind.UNAVAILABLE));
     }
@@ -111,7 +111,7 @@ class BoeLegislacionAdapterTests {
         server.expect(requestTo(BASE + "/id/BOE-A-1/texto/bloque/a1"))
                 .andRespond(withSuccess("<html>maintenance</html>", MediaType.TEXT_HTML));
 
-        assertThatThrownBy(() -> client.bloque("BOE-A-1", "a1"))
+        assertThatThrownBy(() -> client.block("BOE-A-1", "a1"))
                 .isInstanceOfSatisfying(BoeAccessException.class,
                         e -> assertThat(e.kind()).isEqualTo(Kind.MALFORMED_RESPONSE));
     }

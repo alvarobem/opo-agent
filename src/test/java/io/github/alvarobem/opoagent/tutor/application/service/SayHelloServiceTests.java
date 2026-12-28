@@ -1,7 +1,7 @@
 package io.github.alvarobem.opoagent.tutor.application.service;
 
 import io.github.alvarobem.opoagent.tutor.domain.FinishReason;
-import io.github.alvarobem.opoagent.tutor.domain.HolaReport;
+import io.github.alvarobem.opoagent.tutor.domain.HelloReport;
 import io.github.alvarobem.opoagent.tutor.domain.ModelReply;
 import org.junit.jupiter.api.Test;
 
@@ -14,19 +14,19 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class SayHolaServiceTests {
+class SayHelloServiceTests {
 
     @Test
-    void sendsHolaAndReportsTheReplyWithTheMeasuredLatency() {
+    void sendsHelloAndReportsTheReplyWithTheMeasuredLatency() {
         SteppingClock clock = new SteppingClock(Duration.ofMillis(250));
         List<String> prompts = new ArrayList<>();
         ModelReply reply = new ModelReply("Hola, ¿qué tal?", FinishReason.Known.END_TURN, 8, 12);
-        SayHolaService service = new SayHolaService(prompt -> {
+        SayHelloService service = new SayHelloService(prompt -> {
             prompts.add(prompt);
             return reply;
         }, clock);
 
-        HolaReport report = service.sayHola();
+        HelloReport report = service.sayHello();
 
         assertThat(prompts).containsExactly("hola");
         assertThat(report.reply()).isEqualTo(reply);

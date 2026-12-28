@@ -15,12 +15,12 @@ import java.util.Objects;
  * answer) instead of the model inventing one.
  *
  * <p>JSON the test expects:
- * {@code {"answer": "...", "citations": [{"norma": "Ley 39/2015", "articulo": "21"}]}}
+ * {@code {"answer": "...", "citations": [{"norm": "Ley 39/2015", "article": "21"}]}}
  */
 record CitedAnswerDto(
         @JsonPropertyDescription("The answer text, as the model wrote it. Required.")
         String answer,
-        @JsonPropertyDescription("The list of articles the model cited, each with norma + articulo. May be empty.")
+        @JsonPropertyDescription("The list of articles the model cited, each with norm + article. May be empty.")
         List<CitationDto> citations
 ) {
     ModelAnswer toDomain() {

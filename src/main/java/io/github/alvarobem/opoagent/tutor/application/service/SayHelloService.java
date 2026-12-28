@@ -1,9 +1,9 @@
 package io.github.alvarobem.opoagent.tutor.application.service;
 
 import lombok.RequiredArgsConstructor;
-import io.github.alvarobem.opoagent.tutor.application.port.in.SayHolaUseCase;
+import io.github.alvarobem.opoagent.tutor.application.port.in.SayHelloUseCase;
 import io.github.alvarobem.opoagent.tutor.application.port.out.ModelCallPort;
-import io.github.alvarobem.opoagent.tutor.domain.HolaReport;
+import io.github.alvarobem.opoagent.tutor.domain.HelloReport;
 import io.github.alvarobem.opoagent.tutor.domain.ModelReply;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +13,7 @@ import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
-class SayHolaService implements SayHolaUseCase {
+class SayHelloService implements SayHelloUseCase {
 
     static final String PROMPT = "hola";
 
@@ -21,9 +21,9 @@ class SayHolaService implements SayHolaUseCase {
     private final Clock clock;
 
     @Override
-    public HolaReport sayHola() {
+    public HelloReport sayHello() {
         Instant start = clock.instant();
         ModelReply reply = model.ask(PROMPT);
-        return new HolaReport(reply, Duration.between(start, clock.instant()));
+        return new HelloReport(reply, Duration.between(start, clock.instant()));
     }
 }

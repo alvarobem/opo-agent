@@ -7,17 +7,17 @@ import org.springframework.web.service.annotation.HttpExchange;
 /**
  * Declarative HTTP client of the BOE consolidated legislation API. Everything is requested as XML, so one parser
  * handles every response (error bodies are XML whatever {@code Accept} says). Returns raw bodies; parsing and error
- * translation belong to {@link BoeLegislacionAdapter}.
+ * translation belong to {@link BoeLegislationAdapter}.
  */
 @HttpExchange(url = "/id/{id}", accept = "application/xml")
 interface BoeApi {
 
     @GetExchange("/metadatos")
-    String metadatos(@PathVariable("id") String normaId);
+    String metadata(@PathVariable("id") String normId);
 
     @GetExchange("/texto/indice")
-    String indice(@PathVariable("id") String normaId);
+    String index(@PathVariable("id") String normId);
 
     @GetExchange("/texto/bloque/{bloqueId}")
-    String bloque(@PathVariable("id") String normaId, @PathVariable("bloqueId") String bloqueId);
+    String block(@PathVariable("id") String normId, @PathVariable("bloqueId") String blockId);
 }

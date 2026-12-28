@@ -2,10 +2,10 @@ package io.github.alvarobem.opoagent.ingestion.adapter.out.boe;
 
 import io.github.alvarobem.opoagent.ingestion.application.port.out.BoeAccessException;
 import io.github.alvarobem.opoagent.ingestion.application.port.out.BoeAccessException.Kind;
-import io.github.alvarobem.opoagent.ingestion.domain.Bloque;
-import io.github.alvarobem.opoagent.ingestion.domain.IndiceNorma;
-import io.github.alvarobem.opoagent.ingestion.domain.NormaMetadatos;
-import io.github.alvarobem.opoagent.ingestion.domain.VersionBloque;
+import io.github.alvarobem.opoagent.ingestion.domain.Block;
+import io.github.alvarobem.opoagent.ingestion.domain.NormIndex;
+import io.github.alvarobem.opoagent.ingestion.domain.NormMetadata;
+import io.github.alvarobem.opoagent.ingestion.domain.BlockVersion;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -33,10 +33,10 @@ final class BoeXmlParser {
     private static final DateTimeFormatter DAY = DateTimeFormatter.BASIC_ISO_DATE;
     private static final DateTimeFormatter UPDATE_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'");
 
-    NormaMetadatos metadatos(String xml) {
+    NormMetadata metadata(String xml) {
         return guarded(() -> {
             var node = child(data(xml), "metadatos");
-            return new NormaMetadatos(
+            return new NormMetadata(
                     text(node, "identificador"),
                     text(node, "titulo"),
                     text(node, "rango"),
@@ -50,31 +50,31 @@ final class BoeXmlParser {
         });
     }
 
-    IndiceNorma indice(String normaId, String xml) {
+    NormIndex index(String normId, String xml) {
         return guarded(() -> {
-            var entries = new ArrayList<IndiceNorma.Entrada>();
-            for (Element bloque : children(data(xml), "bloque")) {
-                entries.add(new IndiceNorma.Entrada(
-                        text(bloque, "id"),
-                        optionalText(bloque, "titulo").orElse(""),
-                        day(text(bloque, "fecha_actualizacion"))));
+            var entries = new ArrayList<NormIndex.Entry>();
+            for (Element block : children(data(xml), "bloque")) {
+                entries.add(new NormIndex.Entry(
+                        text(block, "id"),
+                        optionalText(block, "titulo").orElse(""),
+                        day(text(block, "fecha_actualizacion"))));
             }
-            return new IndiceNorma(normaId, entries);
+            return new NormIndex(normId, entries);
         });
     }
 
-    Bloque bloque(String xml) {
+    Block block(String xml) {
         return guarded(() -> {
             var node = child(data(xml), "bloque");
-            var versions = new ArrayList<VersionBloque>();
+            var versions = new ArrayList<BlockVersion>();
             for (Element version : children(node, "version")) {
-                versions.add(VersionBloque.of(
+                versions.add(BlockVersion.of(
                         versionText(version),
                         day(attribute(version, "fecha_publicacion")),
                         Optional.ofNullable(optionalAttribute(version, "fecha_vigencia")).map(BoeXmlParser::day),
                         attribute(version, "id_norma")));
             }
-            return Bloque.of(attribute(node, "id"), attribute(node, "tipo"), attribute(node, "titulo"), versions);
+            return Block.of(attribute(node, "id"), attribute(node, "tipo"), attribute(node, "titulo"), versions);
         });
     }
 

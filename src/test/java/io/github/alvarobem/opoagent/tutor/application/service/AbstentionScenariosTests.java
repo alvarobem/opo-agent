@@ -28,7 +28,7 @@ class AbstentionScenariosTests {
     private static final ArticleRef L40_5 = new ArticleRef("Ley 40/2015", "5");
 
     private static final List<Article> CORPUS = Stream.of(CE_14, CE_23, L39_21, L39_30, L40_5)
-            .map(ref -> new Article(ref, LocalDate.of(2023, 1, 1), "BOE-TEST", "text of " + ref.articulo()))
+            .map(ref -> new Article(ref, LocalDate.of(2023, 1, 1), "BOE-TEST", "text of " + ref.article()))
             .toList();
 
     private static final AnswerOutcome ABSTAINED = new AnswerOutcome.Abstained();

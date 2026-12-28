@@ -31,7 +31,7 @@ final class ConsoleAnswerFormatter {
     }
 
     private static String formatCitation(Citation c) {
-        return "- " + c.ref().norma() + ", art. " + c.ref().articulo() + " (version " + c.versionDate()
+        return "- " + c.ref().norm() + ", art. " + c.ref().article() + " (version " + c.versionDate()
                 + ", " + c.boeId() + ")";
     }
 }

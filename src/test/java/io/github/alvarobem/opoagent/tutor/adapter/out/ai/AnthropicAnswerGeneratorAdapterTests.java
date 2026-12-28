@@ -22,7 +22,7 @@ class AnthropicAnswerGeneratorAdapterTests {
     @Test
     void mapsTheStructuredReplyToAModelAnswer() {
         var adapter = adapterReplying("""
-                {"answer": "tres meses", "citations": [{"norma": "Ley 39/2015", "articulo": "21"}]}
+                {"answer": "tres meses", "citations": [{"norm": "Ley 39/2015", "article": "21"}]}
                 """, "end_turn");
 
         ModelAnswer answer = adapter.generate("¿plazo?", List.of());

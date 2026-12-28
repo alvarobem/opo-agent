@@ -8,7 +8,7 @@ AI tutor for Spanish public-service exams. It watches the BOE (official gazette)
 
 Breaking any of these is a bug, whatever the task says.
 
-1. Every served question and answer cites norm and article, bound to a `version_bloque`.
+1. Every served question and answer cites norm and article, bound to a `block_version`.
 2. No supporting text in the corpus means the answer is "no lo sé". Never fall back on model knowledge.
 3. A question is served only in state `activa`, after code checks and the independent verifier.
 4. State transitions: `candidata → activa → en_revision → activa | retirada`. User flagging (RF06) retires.
@@ -145,7 +145,7 @@ Design rules:
 
 ## Naming and language
 
-Code, comments, commits and docs are in English. Legal domain terms stay in Spanish, without accents, matching `PRODUCT.md`: `Norma`, `Bloque`, `VersionBloque`, `Fragmento`, `Tema`, `Pregunta`, `Respuesta`, `Repaso`, `Convocatoria`. Technical names stay in English (`NormaRepository`, `GenerateTestUseCase`). Module (top-level package) names are English too: `ingestion`, `questions`, `study`, `watchdog`. Tool names (`buscar_articulo`, ...) and user-facing text are Spanish, exactly as specified.
+Code, comments, commits and docs are in English, and so are domain types, fields, methods, packages, and database tables and columns. `PRODUCT.md` is written in Spanish, so use this glossary: `Norma`→`Norm`, `Bloque`→`Block`, `VersionBloque`→`BlockVersion`, `Fragmento`→`Fragment`, `Tema`→`Topic`, `Pregunta`→`Question`, `Respuesta`→`Answer`, `Repaso`→`Review`, `Convocatoria`→`ExamCall`, `vigente_desde`/`vigente_hasta`→`inForceFrom`/`inForceUntil`. Technical names stay in English (`NormRepository`, `GenerateTestUseCase`). Spanish is kept only for what is data or user-facing: user-facing text, tool names (`buscar_articulo`, ...) exactly as specified, the BOE's own XML tags and attributes (the parser reads them as source data), recorded fixtures, and legal text.
 
 ## Testing
 
