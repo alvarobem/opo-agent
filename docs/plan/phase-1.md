@@ -99,9 +99,9 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **Value:** you run ingestion for one norm, see its articles and versions in PostgreSQL, run it again and nothing is duplicated.
 - **Covers:** RF01
 - **Acceptance criteria:**
-  - A new Flyway migration creates `norma`, `bloque` and `version_bloque` as in §11 (never editing an applied migration).
+  - A new Flyway migration creates `norm`, `block` and `block_version` as in §11 (never editing an applied migration).
   - Ingesting one norm stores each block with its versions and dates.
-  - A second run changes nothing (same row counts, verified by a Testcontainers test); a block whose newest version text hash differs closes the old version (`vigente_hasta`) and stores the new one.
+  - A second run changes nothing (same row counts, verified by a Testcontainers test); a block whose newest version text hash differs closes the old version (`in_force_until`) and stores the new one.
   - A version published but not yet in force is stored and not treated as current (invariant 5).
   - The ingestion is triggered by an input port, runnable from the command line or a property; no scheduler yet.
 - **AI concept:** plumbing
@@ -129,10 +129,10 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **Value:** the chat answers from the real corpus instead of the hand-loaded file, using PostgreSQL full-text search in Spanish.
 - **Covers:** RF01 (fragments), RF02, CU1
 - **Acceptance criteria:**
-  - A migration creates `fragmento` (§11) with `tsvector`; one fragment per article, and an article longer than a limit you choose is split by apartados, each fragment keeping its article reference and its `version_bloque`.
+  - A migration creates `fragment` (§11) with `tsvector`; one fragment per article, and an article longer than a limit you choose is split by apartados, each fragment keeping its article reference and its `block_version`.
   - Only versions in force on the query date (default today, via the injected `Clock`) are searched (invariant 5).
   - A retrieval port returns the top-k fragments with metadata (norm, block, version dates, rank); the chat from P1-01 and P1-02 now reads from it. The hand-loaded fixture stays only as a test resource.
-  - Citations are bound to a `version_bloque`; the domain check from P1-01 now validates against the retrieved fragments.
+  - Citations are bound to a `block_version`; the domain check from P1-01 now validates against the retrieved fragments.
   - Reindexing is idempotent.
   - You run 5 real questions and record in the note what the full-text search misses (input to P1-09).
   - Developer's note in `docs/learning/chunking.md`.
@@ -147,7 +147,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **Covers:** RF02 (§6 "referencia directa")
 - **Acceptance criteria:**
   - A domain parser recognises the reference forms you list in the story (article number, optional bis/ter, norm by short name or number/year) and rejects ambiguous input instead of guessing.
-  - A recognised reference is resolved by an exact query on `bloque`/`version_bloque`; no embedding call.
+  - A recognised reference is resolved by an exact query on `block`/`block_version`; no embedding call.
   - Unknown norm or article returns a clear "not found", which leads to abstention, not to a model answer.
   - The chat uses the exact path when the question contains a reference and full-text search otherwise.
   - Tests with in-memory fakes for the parser and Testcontainers for the query.

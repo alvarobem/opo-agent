@@ -99,7 +99,7 @@ Regla de diseño: **solo es agente lo que necesita decidir**. El resto es códig
 ## 6. RAG
 
 - **Fragmentación:** un fragmento por artículo (bloque del BOE). Los artículos largos se dividen por apartados y conservan la referencia al artículo.
-- **Metadatos:** norma, bloque, título, capítulo, versión, `vigente_desde`, `vigente_hasta`, tema.
+- **Metadatos:** norma, bloque, título, capítulo, versión, `in_force_from`, `in_force_until`, tema.
 - **Búsqueda híbrida:** vectorial (pgvector) y texto completo de PostgreSQL en español, fusionadas con *Reciprocal Rank Fusion*. La fusión se implementa en el proyecto.
 - **Referencia directa:** "art. 122 de la 39/2015" se resuelve por consulta exacta, sin embeddings.
 - **Filtro temporal:** por defecto solo versiones vigentes.
@@ -207,18 +207,20 @@ Nota sobre Gemini: sus condiciones exigen servicios de pago al ofrecer una aplic
 
 | Entidad | Campos principales |
 |---|---|
-| `norma` | id_boe, título, rango, fecha_actualizacion |
-| `bloque` | id, norma, id_bloque, tipo, título |
-| `version_bloque` | id, bloque, texto, fecha_publicacion, vigente_desde, vigente_hasta, norma_modificadora, hash |
-| `fragmento` | id, version_bloque, texto, embedding, tsvector |
-| `tema` / `tema_bloque` | oposición, nombre y bloques que cubre |
-| `pregunta` | enunciado, opciones, correcta, explicación, cita, estado, modelo, versión_prompt |
-| `pregunta_fuente` | pregunta, version_bloque |
-| `respuesta` | pregunta, opción, acierto, tiempo, fecha |
-| `repaso` | pregunta, intervalo, próxima_fecha |
-| `convocatoria` | id_anuncio, organismo, título, url, plazo, avisada |
+| `norm` | boe_id, title, rank, updated_at |
+| `block` | id, norm, boe_block_id, type, title |
+| `block_version` | id, block, text, publication_date, in_force_from, in_force_until, amending_norm_id, content_hash |
+| `fragment` | id, block_version, text, embedding, tsvector |
+| `topic` / `topic_block` | exam, name and the blocks it covers |
+| `question` | statement, options, correct_option, explanation, citation, status, model, prompt_version |
+| `question_source` | question, block_version |
+| `answer` | question, chosen_option, is_correct, time_taken, answered_at |
+| `review` | question, interval, next_review_date |
+| `exam_call` | announcement_id, agency, title, url, deadline, notified |
 
-Estados de una pregunta: `candidata → activa → en_revision → activa | retirada`.
+Nombres de tablas y columnas en inglés (glosario en `AGENTS.md`).
+
+Estados de una pregunta (`question.status`): `candidate → active → under_review → active | retired`.
 
 ## 12. Evaluación
 
