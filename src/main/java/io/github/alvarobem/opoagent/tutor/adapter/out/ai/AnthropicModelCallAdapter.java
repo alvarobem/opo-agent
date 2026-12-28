@@ -1,5 +1,6 @@
 package io.github.alvarobem.opoagent.tutor.adapter.out.ai;
 
+import lombok.RequiredArgsConstructor;
 import io.github.alvarobem.opoagent.tutor.application.port.out.ModelCallPort;
 import io.github.alvarobem.opoagent.tutor.domain.FinishReason;
 import io.github.alvarobem.opoagent.tutor.domain.ModelReply;
@@ -8,13 +9,10 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 class AnthropicModelCallAdapter implements ModelCallPort {
 
     private final ChatClient chatClient;
-
-    AnthropicModelCallAdapter(ChatClient.Builder builder) {
-        this.chatClient = builder.build();
-    }
 
     @Override
     public ModelReply ask(String prompt) {

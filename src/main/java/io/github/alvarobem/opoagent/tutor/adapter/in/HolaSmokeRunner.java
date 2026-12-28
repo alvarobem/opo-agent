@@ -1,5 +1,6 @@
 package io.github.alvarobem.opoagent.tutor.adapter.in;
 
+import lombok.RequiredArgsConstructor;
 import io.github.alvarobem.opoagent.tutor.application.port.in.SayHolaUseCase;
 import io.github.alvarobem.opoagent.tutor.domain.HolaReport;
 import org.slf4j.Logger;
@@ -12,15 +13,12 @@ import org.springframework.stereotype.Component;
 /** Startup smoke call (roadmap Q5): the reply and its metadata are read in the app log. */
 @Component
 @ConditionalOnProperty(name = "opo.smoke.hola.enabled", havingValue = "true")
+@RequiredArgsConstructor
 class HolaSmokeRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(HolaSmokeRunner.class);
 
     private final SayHolaUseCase sayHola;
-
-    HolaSmokeRunner(SayHolaUseCase sayHola) {
-        this.sayHola = sayHola;
-    }
 
     @Override
     public void run(ApplicationArguments args) {
