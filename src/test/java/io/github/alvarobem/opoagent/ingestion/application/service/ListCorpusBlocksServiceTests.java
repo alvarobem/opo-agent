@@ -39,6 +39,7 @@ class ListCorpusBlocksServiceTests {
         assertThat(firstListed.publicationDate()).isEqualTo(D1978);
         assertThat(firstListed.inForceFrom()).contains(D1978);
         assertThat(firstListed.inForceUntil()).contains(D2011);
+        assertThat(firstListed.amendingNormId()).isEqualTo("BOE-A-1978-31229");
         assertThat(firstListed.contentHash()).isEqualTo(first.contentHash());
         assertThat(listed.versions().getLast().inForceUntil()).isEmpty();
     }

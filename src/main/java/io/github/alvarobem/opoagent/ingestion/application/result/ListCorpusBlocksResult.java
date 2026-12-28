@@ -20,8 +20,11 @@ public record ListCorpusBlocksResult(List<BlockResult> blocks) {
         }
     }
 
-    /** {@code inForceFrom} and {@code inForceUntil} are empty when the BOE does not say; {@code inForceUntil} is exclusive. */
+    /**
+     * {@code inForceFrom} and {@code inForceUntil} are empty when the BOE does not say; {@code inForceUntil} is
+     * exclusive. {@code amendingNormId} is the BOE document this version was published in.
+     */
     public record VersionResult(String text, LocalDate publicationDate, Optional<LocalDate> inForceFrom,
-                                Optional<LocalDate> inForceUntil, String contentHash) {
+                                Optional<LocalDate> inForceUntil, String amendingNormId, String contentHash) {
     }
 }

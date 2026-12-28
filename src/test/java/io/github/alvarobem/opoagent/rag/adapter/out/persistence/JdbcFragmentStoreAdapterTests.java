@@ -51,6 +51,9 @@ class JdbcFragmentStoreAdapterTests {
         assertThat(rows.getFirst()).containsEntry("reference", REF).containsEntry("norm_boe_id", "BOE-A-2015-10565")
                 .containsEntry("block_id", "a30").containsEntry("content_hash", "h1");
         assertThat(rows.getFirst().get("in_force_from").toString()).isEqualTo("2015-10-02");
+        var citation = jdbc.queryForMap("select norm_name, article, amending_norm_id from fragment limit 1");
+        assertThat(citation).containsEntry("norm_name", "Ley 39/2015").containsEntry("article", "30")
+                .containsEntry("amending_norm_id", "BOE-A-2015-10565");
         assertThat(rows.getFirst().get("in_force_until").toString()).isEqualTo("2016-10-02");
     }
 
@@ -102,7 +105,7 @@ class JdbcFragmentStoreAdapterTests {
     }
 
     private static ArticleVersion version(LocalDate publication, String hash, Optional<LocalDate> until) {
-        return new ArticleVersion("BOE-A-2015-10565", "Ley 39/2015", "a30", "Artículo 30", publication, hash,
-                Optional.of(publication), until, "texto");
+        return new ArticleVersion("BOE-A-2015-10565", "Ley 39/2015", "a30", "Artículo 30", publication,
+                "BOE-A-2015-10565", hash, Optional.of(publication), until, "texto");
     }
 }

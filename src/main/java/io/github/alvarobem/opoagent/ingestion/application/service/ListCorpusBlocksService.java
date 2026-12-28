@@ -24,7 +24,7 @@ class ListCorpusBlocksService implements ListCorpusBlocksUseCase {
         var block = normBlock.block();
         var versions = block.versions().stream()
                 .map(version -> new VersionResult(version.text(), version.publicationDate(), version.inForceFrom(),
-                        version.inForceUntil(), version.contentHash()))
+                        version.inForceUntil(), version.amendingNormId(), version.contentHash()))
                 .toList();
         return new BlockResult(normBlock.normId(), normBlock.normTitle(), block.id(), block.type(), block.title(),
                 versions);

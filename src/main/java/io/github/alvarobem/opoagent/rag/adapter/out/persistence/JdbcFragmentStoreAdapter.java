@@ -37,9 +37,11 @@ class JdbcFragmentStoreAdapter implements FragmentStorePort {
     private void insert(ArticleVersion version, Fragment fragment) {
         jdbc.sql("""
                         INSERT INTO fragment (norm_boe_id, block_id, publication_date, content_hash, position,
-                                              reference, text, in_force_from, in_force_until)
+                                              reference, text, in_force_from, in_force_until, norm_name, article,
+                                              amending_norm_id)
                         VALUES (:normId, :blockId, :publicationDate, :contentHash, :position,
-                                :reference, :text, :inForceFrom, :inForceUntil)
+                                :reference, :text, :inForceFrom, :inForceUntil, :normName, :article,
+                                :amendingNormId)
                         """)
                 .param("normId", version.normId())
                 .param("blockId", version.blockId())
@@ -50,6 +52,9 @@ class JdbcFragmentStoreAdapter implements FragmentStorePort {
                 .param("text", fragment.text())
                 .param("inForceFrom", version.inForceFrom().orElse(null))
                 .param("inForceUntil", version.inForceUntil().orElse(null))
+                .param("normName", version.normName())
+                .param("article", version.article())
+                .param("amendingNormId", version.amendingNormId())
                 .update();
     }
 }

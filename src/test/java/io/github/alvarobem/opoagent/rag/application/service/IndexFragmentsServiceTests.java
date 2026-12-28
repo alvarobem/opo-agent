@@ -55,7 +55,7 @@ class IndexFragmentsServiceTests {
 
     private static ArticleVersion version(String blockId, String hash, String text) {
         var title = "Artículo " + blockId.substring(1);
-        return new ArticleVersion("BOE-A-2015-10565", "Ley 39/2015", blockId, title, DATE, hash,
-                Optional.of(DATE), Optional.empty(), text);
+        return new ArticleVersion("BOE-A-2015-10565", "Ley 39/2015", blockId, title, DATE, "BOE-A-2015-10565",
+                hash, Optional.of(DATE), Optional.empty(), text);
     }
 }

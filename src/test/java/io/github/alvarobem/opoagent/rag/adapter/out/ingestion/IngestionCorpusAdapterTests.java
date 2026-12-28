@@ -19,8 +19,8 @@ class IngestionCorpusAdapterTests {
     @Test
     void everyVersionOfEveryBlockBecomesAnArticleVersion() {
         var block = new BlockResult("BOE-A-1978-31229", "Constitución Española", "a135", "precepto", "Artículo 135",
-                List.of(new VersionResult("antes", D1978, Optional.of(D1978), Optional.of(D2011), "h1"),
-                        new VersionResult("ahora", D2011, Optional.of(D2011), Optional.empty(), "h2")));
+                List.of(new VersionResult("antes", D1978, Optional.of(D1978), Optional.of(D2011), "BOE-A-1978-31229", "h1"),
+                        new VersionResult("ahora", D2011, Optional.of(D2011), Optional.empty(), "BOE-A-2011-15210", "h2")));
         var adapter = new IngestionCorpusAdapter(() -> new ListCorpusBlocksResult(List.of(block)));
 
         var versions = adapter.findAllVersions();
@@ -31,10 +31,25 @@ class IngestionCorpusAdapterTests {
         assertThat(first.blockId()).isEqualTo("a135");
         assertThat(first.reference()).isEqualTo("Constitución Española · Artículo 135");
         assertThat(first.publicationDate()).isEqualTo(D1978);
+        assertThat(first.amendingNormId()).isEqualTo("BOE-A-1978-31229");
         assertThat(first.contentHash()).isEqualTo("h1");
         assertThat(first.inForceFrom()).contains(D1978);
         assertThat(first.inForceUntil()).contains(D2011);
         assertThat(first.text()).isEqualTo("antes");
         assertThat(versions.getLast().inForceUntil()).isEmpty();
+    }
+
+    @Test
+    void onlyArticlesAndProvisionsAreIndexedNotHeadingsOrTheSignature() {
+        var version = new VersionResult("texto", D1978, Optional.of(D1978), Optional.empty(), "BOE-A-1978-31229", "h");
+        var blocks = List.of(
+                new BlockResult("BOE-A-1978-31229", "Constitución Española.", "cp1", "encabezado", "CAPÍTULO PRIMERO",
+                        List.of(version)),
+                new BlockResult("BOE-A-1978-31229", "Constitución Española.", "a14", "precepto", "Artículo 14",
+                        List.of(version)),
+                new BlockResult("BOE-A-1978-31229", "Constitución Española.", "fi", "firma", "", List.of(version)));
+        var adapter = new IngestionCorpusAdapter(() -> new ListCorpusBlocksResult(blocks));
+
+        assertThat(adapter.findAllVersions()).extracting(v -> v.blockId()).containsExactly("a14");
     }
 }
