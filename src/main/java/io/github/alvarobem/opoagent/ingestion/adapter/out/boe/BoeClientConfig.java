@@ -6,6 +6,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 @Configuration
 class BoeClientConfig {
@@ -16,6 +18,11 @@ class BoeClientConfig {
             @Value("${opo.boe.base-url}") String baseUrl,
             @Value("${opo.boe.user-agent}") String userAgent) {
         var restClient = builder.baseUrl(baseUrl).defaultHeader(HttpHeaders.USER_AGENT, userAgent).build();
-        return new BoeRestClient(restClient, new BoeXmlParser());
+        return new BoeLegislacionAdapter(boeApi(restClient), new BoeXmlParser());
+    }
+
+    static BoeApi boeApi(RestClient restClient) {
+        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient)).build()
+                .createClient(BoeApi.class);
     }
 }

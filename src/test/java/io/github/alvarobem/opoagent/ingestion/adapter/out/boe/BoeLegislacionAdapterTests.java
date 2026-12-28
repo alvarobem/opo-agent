@@ -21,19 +21,19 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-class BoeRestClientTests {
+class BoeLegislacionAdapterTests {
 
     private static final String BASE = "https://boe.test/api";
 
     private MockRestServiceServer server;
-    private BoeRestClient client;
+    private BoeLegislacionAdapter client;
 
     @BeforeEach
     void setUp() {
         var builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        client = new BoeRestClient(builder.baseUrl(BASE).defaultHeader(HttpHeaders.USER_AGENT, "test-agent").build(),
-                new BoeXmlParser());
+        var restClient = builder.baseUrl(BASE).defaultHeader(HttpHeaders.USER_AGENT, "test-agent").build();
+        client = new BoeLegislacionAdapter(BoeClientConfig.boeApi(restClient), new BoeXmlParser());
     }
 
     @Test
