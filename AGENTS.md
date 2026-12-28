@@ -100,7 +100,7 @@ Modular monolith, hexagonal inside each module. Top-level packages name the busi
 
 ```
 <base-package>
-├── ingesta/  rag/  preguntas/  estudio/  vigia/
+├── ingestion/  rag/  questions/  study/  watchdog/
 │   ├── domain/            # entities, value objects, rules
 │   ├── application/
 │   │   ├── port/in/       # use cases
@@ -145,7 +145,7 @@ Design rules:
 
 ## Naming and language
 
-Code, comments, commits and docs are in English. Legal domain terms stay in Spanish, without accents, matching `PRODUCT.md`: `Norma`, `Bloque`, `VersionBloque`, `Fragmento`, `Tema`, `Pregunta`, `Respuesta`, `Repaso`, `Convocatoria`. Technical names stay in English (`NormaRepository`, `GenerateTestUseCase`). Tool names (`buscar_articulo`, ...) and user-facing text are Spanish, exactly as specified.
+Code, comments, commits and docs are in English. Legal domain terms stay in Spanish, without accents, matching `PRODUCT.md`: `Norma`, `Bloque`, `VersionBloque`, `Fragmento`, `Tema`, `Pregunta`, `Respuesta`, `Repaso`, `Convocatoria`. Technical names stay in English (`NormaRepository`, `GenerateTestUseCase`). Module (top-level package) names are English too: `ingestion`, `questions`, `study`, `watchdog`. Tool names (`buscar_articulo`, ...) and user-facing text are Spanish, exactly as specified.
 
 ## Testing
 

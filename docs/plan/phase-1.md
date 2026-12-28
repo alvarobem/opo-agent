@@ -84,7 +84,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **Value:** you can fetch a norm's metadata, index and blocks and get typed domain objects, tested without network access.
 - **Covers:** RF01 (part)
 - **Acceptance criteria:**
-  - The `ingesta` module has an outbound port and a BOE adapter for metadata, index and block.
+  - The `ingestion` module has an outbound port and a BOE adapter for metadata, index and block.
   - The parser turns a block into a `Bloque` with its `VersionBloque` list: text, publication date, `vigente_desde`, `vigente_hasta` (absent allowed and handled explicitly, never guessed), modifying norm, content hash.
   - Tests use only the recorded responses in `src/test/resources/boe/`; they cover a block with several versions and one with a missing `fecha_vigencia`.
   - A 404 and a malformed response are reported as distinct, structured errors.

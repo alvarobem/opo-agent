@@ -185,7 +185,7 @@ flowchart LR
   APP --> OBS[OpenTelemetry]
 ```
 
-Monolito modular, con estos módulos: `ingesta`, `rag`, `preguntas`, `estudio`, `vigia`, `canales`, `mcp`, `evals`.
+Monolito modular, con estos módulos: `ingestion`, `rag`, `questions`, `study`, `watchdog`, `canales`, `mcp`, `evals`.
 
 ### 10.1 Stack
 
