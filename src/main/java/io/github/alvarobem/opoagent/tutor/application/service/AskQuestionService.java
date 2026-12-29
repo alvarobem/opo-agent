@@ -1,34 +1,26 @@
 package io.github.alvarobem.opoagent.tutor.application.service;
 
 import io.github.alvarobem.opoagent.tutor.application.command.AskQuestionCommand;
-import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import io.github.alvarobem.opoagent.tutor.application.port.in.AskQuestionUseCase;
-import io.github.alvarobem.opoagent.tutor.application.port.out.AnswerGeneratorPort;
-import io.github.alvarobem.opoagent.tutor.application.port.out.ArticleSourcePort;
+import io.github.alvarobem.opoagent.tutor.application.port.out.AnswerResearcherPort;
+import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import io.github.alvarobem.opoagent.tutor.domain.AnswerOutcome;
-import io.github.alvarobem.opoagent.tutor.domain.Article;
 import io.github.alvarobem.opoagent.tutor.domain.Citation;
-import io.github.alvarobem.opoagent.tutor.domain.ModelAnswer;
+import io.github.alvarobem.opoagent.tutor.domain.ResearchedAnswer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 class AskQuestionService implements AskQuestionUseCase {
 
-    private final ArticleSourcePort articles;
-    private final AnswerGeneratorPort generator;
+    private final AnswerResearcherPort researcher;
 
     @Override
     public AskQuestionResult ask(AskQuestionCommand command) {
-        List<Article> given = articles.findRelevant(command.question());
-        if (given.isEmpty()) {
-            return new AskQuestionResult.Abstained();
-        }
-        ModelAnswer answer = generator.generate(command.question(), given);
-        return toResult(answer.decide(given));
+        ResearchedAnswer researched = researcher.research(command.question());
+        // The claim is checked against what the tools returned, never against what the model says it read.
+        return toResult(researched.answer().decide(researched.consulted()));
     }
 
     private static AskQuestionResult toResult(AnswerOutcome outcome) {

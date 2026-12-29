@@ -2,6 +2,7 @@
 # Runs the questions in abstention-questions.tsv against the REAL model through the console chat,
 # then compares each outcome (CITED / ABSTAINED / REJECTED) with the expected one.
 #
+# Runs on the real corpus: the database must have the norms ingested, indexed and embedded (see AGENTS.md, Commands).
 # Costs a few model calls and needs ANTHROPIC_API_KEY in .env. Run it by hand; it is not part of
 # ./mvnw verify (no real LLM in CI).
 #
@@ -19,7 +20,7 @@ else
   mkdir -p target
   # one question per stdin line; the chat ends at EOF. Logs off so stdout holds only the answers.
   grep -v '^#' "$QUESTIONS" | cut -f4 | ./mvnw -q spring-boot:run \
-    -Dspring-boot.run.arguments="--opo.chat.source=fixture --opo.chat.console.enabled=true --logging.level.root=OFF --spring.main.banner-mode=off" \
+    -Dspring-boot.run.arguments="--opo.chat.console.enabled=true --logging.level.root=OFF --spring.main.banner-mode=off" \
     > "$RAW"
   echo "raw output saved in $RAW"
 fi
