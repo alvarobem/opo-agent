@@ -19,6 +19,14 @@ opo:
   rag:
     # Size limit of a fragment in characters; a single paragraph longer than this stays alone. Run with --opo.rag.index=true
     fragment-max-chars: 1500
+    # fulltext (default) or vector. One of them answers searches; hybrid replaces this switch in P1-12.
+    search: fulltext
+    embedding:
+      model-uri: https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/onnx/model.onnx
+      tokenizer-uri: https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/tokenizer.json
+      # Downloaded once (470 MB) and kept here. Run with --opo.rag.embed=true to embed the indexed fragments.
+      cache-dir: ${user.home}/.cache/opo-agent/onnx
+      batch-size: 16
   ingestion:
     # Constitución Española, Ley 39/2015 (LPAC), Ley 40/2015 (LRJSP). Run with --opo.ingestion.initial-corpus=true
     initial-norms: BOE-A-1978-31229,BOE-A-2015-10565,BOE-A-2015-10566
