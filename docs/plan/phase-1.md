@@ -19,15 +19,16 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | done |
 | 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | done |
 | 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | done |
-| 12 | P1-12 | Hybrid search with fusion | RAG: hybrid search, RRF | P1-11 | - | todo |
+| 12 | P1-12 | Hybrid search with fusion | RAG: hybrid search, RRF | P1-11 | - | in progress |
 | 13 | P1-13 | Chat with search tools | Tools and tool calling | P1-12 | - | todo |
 | 14 | P1-14 | Conversation state | Conversation state and context | P1-13 | Session API check | todo |
 | 15 | P1-15 | External text is data, not instructions | Guardrails: prompt injection | P1-13 | - | todo |
 | 16 | P1-16 | Trace of each chat request | Observability of model calls | P1-13 | Q10 | todo |
 | 17 | P1-17 | Telegram bot restricted to you | plumbing | P1-14 | Q13 (bot token) | todo |
 | 18 | P1-18 | 50-question dataset and exit measurement | Evals by segment | P1-12 | - | todo |
+| 19 | P1-19 | Title and chapter of each article as citable metadata | plumbing (retrieval metadata) | P1-12 | - | todo |
 
-P1-03 to P1-06 do not depend on the chat: if the AI cycle of P1-01 or P1-02 is waiting for the developer, continue them. P1-13 to P1-17 can be reordered among themselves; P1-18 can start as soon as P1-12 is done and must finish before the phase closes.
+P1-03 to P1-06 do not depend on the chat: if the AI cycle of P1-01 or P1-02 is waiting for the developer, continue them. P1-13 to P1-17 can be reordered among themselves; P1-18 can start as soon as P1-12 is done and must finish before the phase closes. P1-19 was added on 2026-12-29 (order 19, ID not renumbered): it does not depend on P1-13 to P1-17, and it should be done before the final run of P1-18 so the 50-question dataset can include structure questions.
 
 Each story below follows the learning cycle of `AGENTS.md` only the first time its concept appears.
 
@@ -219,7 +220,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** RAG: hybrid search and rank fusion
 - **Who writes the key code:** developer (RRF); AI does the wiring and the failing tests
 - **Depends on:** P1-11
-- **Status:** todo
+- **Status:** in progress. Done: `ReciprocalRankFusion` (domain, `k` from `opo.rag.rrf-k`, 60) is a singleton bean; `SearchFragmentsService` picks the search by `opo.rag.search` (`fulltext`, `vector` or `hybrid`, default `hybrid`) through two output ports, `FullTextSearchPort` and `VectorSearchPort`; hybrid asks both for `topK` and cuts the fusion to `topK`. The exact reference still goes first (`RagArticleSourceAdapter`). **Eval (2026-12-29, 25 cases, real corpus of 935 fragments, hit rate @5):** full text 84 % (21/25), vector 96 % (24/25), hybrid 92 % (23/25). By norm: Ley 39/2015 83 % / 92 % / 83 %, Constitución 75 % / 100 % / 100 %, Ley 40/2015 100 % in all three. By type: `concept` 76 % / 94 % / 88 %, `deadline` and `direct-reference` 100 % in all three. Hybrid beats full text but loses one case to vector (q23, Ley 39/2015 art. 13); q21 misses in all three. One case is 4 points, so the difference is not conclusive: P1-18 measures it again with 50 questions. Default `hybrid` chosen by the developer for the acceptance criterion; the CI eval stays on `fulltext` because its recorded corpus has no embeddings. `k` was not tuned on these 25 cases (it would overfit). Reranking stays off: the results do not show a retrieval gap that reranking would obviously close (hybrid is within one case of the best), so it is not justified yet; revisit with P1-18. **Open risk (carried from P1-11):** fusion keeps no absolute similarity, so it cannot decide "no lo sé" by itself; the abstention of invariant 2 stays with the model (P1-02) and the 20 out-of-corpus questions of P1-13. **Pending:** the developer's note `docs/learning/hybrid-search.md` (sections for the retrieval design, the eval, the experiment and the limits).
 
 ## P1-13: Chat with search tools
 
@@ -315,6 +316,26 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** evals by segment: CCAR-F 5.5
 - **Who writes the key code:** developer (labels and the reading of the misses); AI runs and formats the report
 - **Depends on:** P1-12 (P1-17 for the in-use condition)
+- **Status:** todo
+
+## P1-19: Title and chapter of each article as citable metadata
+
+- **Value:** you ask "¿en qué capítulo del Título I de la Constitución están los principios rectores?" and get an answer that cites norm, article and the title/chapter heading, instead of "no lo sé". Typical exam questions ask where something sits in a norm, so this recurs.
+- **Covers:** RF01 and RF02 (`PRODUCT.md` line 102: fragment metadata lists `título` and `capítulo`; the ingested corpus stores only articles and provisions), invariants 1, 2 and 5
+- **Origin:** a real chat question abstained for this reason on 2026-12-29. The abstention was correct under invariant 2: arts. 39, 45 and 50 of the Constitución do not say their chapter, and art. 53.3 only mentions "Capítulo tercero" without naming it. Corpus today: Constitución 198 fragments, Ley 39/2015 270, Ley 40/2015 467.
+- **Acceptance criteria:**
+  - Before building, read `spike-boe-api.md` and check the real `/texto/indice` response (AGENTS.md: that route is ambiguous in the official docs) for how title and chapter headings relate to blocks. If the index does not carry the hierarchy, stop and report it as a question; do not infer it from article numbers.
+  - A new Flyway migration (never editing an applied one) stores, for each article, the title and chapter it belongs to (number and heading text, either may be absent: a norm or block without them is stored as absent, never guessed). The structure is bound to the `block_version` the article belongs to.
+  - Ingestion fills it idempotently and resumably (invariant 6): a rerun changes nothing (same row counts, Testcontainers test); an interrupted run resumes without redoing finished blocks. Corpus already ingested gets the structure through the same command, without re-downloading unchanged articles beyond what the index needs. Row counts of articles with and without chapter, per norm, are recorded in the story notes.
+  - The rag module exposes the structure through its existing output (`RetrievedFragment` or its result model, via `port/in` and `Result`), so no module reads another module's tables. Fragment reindexing stays idempotent.
+  - The chapter/title text is part of what the citation can show: an answer to a structure question cites norm, article, `block_version` and the heading text, and the domain citation check from P1-01 still rejects a heading that is not in the retrieved metadata.
+  - A structure question is answered only when the retrieved metadata supports it; otherwise it is still "no lo sé" with no model knowledge (invariant 2). A test with a stubbed model covers both.
+  - The question quoted in Origin is added to the retrieval/abstention eval as a new case, with its expected article(s) and expected chapter written by you; an out-of-corpus structure question stays as an abstention case. Existing dataset rows and thresholds are not edited to make a run pass. The 25-case retrieval eval is rerun and its result compared with the 2026-12-29 numbers per segment.
+  - Exact reference lookup (P1-08), full-text, vector and hybrid search (P1-07, P1-11, P1-12) keep working: their tests and the CI eval subset pass unchanged. The recorded corpus (`corpus.json`) is regenerated if its shape changes.
+  - `./mvnw verify` passes and docs (README ingestion commands, `PRODUCT.md` §11 gap noted in Open questions) match behaviour.
+- **AI concept:** plumbing (retrieval metadata). No new AI concept: the learning cycle does not apply and the AI implements it. If the search text or embeddings are later changed to include the heading, that is a retrieval change to measure with the eval, not part of this story.
+- **Who writes the key code:** AI (ingestion, migration, mapping, citation display); developer labels the new eval cases
+- **Depends on:** P1-12 (P1-06 and P1-08 already done)
 - **Status:** todo
 
 ## Not in phase 1
