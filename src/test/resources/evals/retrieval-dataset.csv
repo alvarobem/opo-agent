@@ -1,0 +1,26 @@
+id;question;expected;type
+q01;¿Cuál es el plazo máximo para resolver y notificar si la norma del procedimiento no fija uno?;Ley 39/2015#21;deadline
+q02;¿Cómo se cuentan los plazos señalados por días?;Ley 39/2015#30;deadline
+q03;¿Cuál es el plazo para interponer el recurso de alzada?;Ley 39/2015#122;deadline
+q04;¿Cuál es el plazo para interponer el recurso de reposición?;Ley 39/2015#124;deadline
+q05;¿Qué efecto tiene el silencio administrativo en los procedimientos iniciados a solicitud del interesado?;Ley 39/2015#24;concept
+q06;¿Quiénes están obligados a relacionarse electrónicamente con las Administraciones Públicas?;Ley 39/2015#14;concept
+q07;¿Qué actos de las Administraciones son nulos de pleno derecho?;Ley 39/2015#47;concept
+q08;¿Cuándo es anulable un acto administrativo?;Ley 39/2015#48;concept
+q09;¿Qué principios generales rigen la actuación de las Administraciones Públicas?;Ley 40/2015#3|Constitución Española#103;concept
+q10;¿Qué daños son indemnizables por responsabilidad patrimonial?;Ley 40/2015#34|Ley 40/2015#32;concept
+q11;¿Qué tipos de convenios existen entre Administraciones?;Ley 40/2015#47;concept
+q12;¿Cómo se convocan las sesiones de los órganos colegiados?;Ley 40/2015#17|Ley 40/2015#19;concept
+q13;¿Qué dice la Constitución sobre la igualdad ante la ley?;Constitución Española#14;concept
+q14;¿Qué garantiza la Constitución sobre la inviolabilidad del domicilio?;Constitución Española#18;concept
+q15;¿Qué dice la Constitución sobre el derecho a la educación?;Constitución Española#27;concept
+q16;¿Quién es el Jefe del Estado según la Constitución?;Constitución Española#56;concept
+q17;¿Qué dice el art. 21 de la Ley 39/2015?;Ley 39/2015#21;direct-reference
+q18;¿Qué establece el artículo 103 de la Constitución?;Constitución Española#103;direct-reference
+q19;¿Qué regula el art. 47 de la Ley 40/2015?;Ley 40/2015#47;direct-reference
+q20;¿Qué dice el artículo 14 de la CE?;Constitución Española#14;direct-reference
+q21;¿Cuándo está permitido que la Administración prolongue el tiempo disponible para finalizar un procedimiento?;Ley 39/2015#23;concept
+q22;¿Qué requisitos deben cumplirse para que una notificación administrativa sea válida?;Ley 39/2015#40|Ley 39/2015#41;concept
+q23;¿Qué facultades y garantías tienen los ciudadanos al tratar con las Administraciones Públicas?;Ley 39/2015#13;concept
+q24;¿Qué competencias corresponden al Rey según la Constitución Española?;Constitución Española#62|Constitución Española#63;concept
+q25;¿En qué casos puede el Gobierno dictar normas con rango de ley?;Constitución Española#82|Constitución Española#86;concept

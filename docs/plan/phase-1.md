@@ -16,7 +16,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | done |
 | 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | done |
 | 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | done |
-| 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | todo |
+| 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | done |
 | 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | todo |
 | 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | todo |
 | 12 | P1-12 | Hybrid search with fusion | RAG: hybrid search, RRF | P1-11 | - | todo |
@@ -172,7 +172,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** evals: dataset, metric, thresholds not edited to pass: CCAR-F 5.5 (accuracy by segment)
 - **Who writes the key code:** developer (the dataset and the metric); AI builds the harness and the report
 - **Depends on:** P1-07, P1-08
-- **Status:** todo
+- **Status:** done. Deviation: the developer's note in `docs/learning/evals.md` is not written yet (closed without it at the developer's request). The harness lives in `src/test/java/.../evals/` and goes through the two rag input ports, with the same flow as the chat (exact lookup first, search otherwise) and no model. The dataset is `src/test/resources/evals/retrieval-dataset.csv`: 25 cases (`id;question;expected;type`), segments by norm (the first expected article) and by type (`deadline`, `concept`, `direct-reference`). A case may accept several articles when more than one answers it (`|` separated): a hit is any of them among the first 5 fragments, compared as (norm, article) because "Artículo 30" exists in all three norms. Labels were drafted by the AI, checked against the article text by the developer and by an independent reviewer; q21 to q25 are the developer's own questions. Only hit rate @5 is reported (aggregate, per segment and the misses); recall adds nothing with one relevant article per question, and MRR was left out on purpose. CI runs the whole dataset against a recorded corpus of 144 fragments (`corpus.json`, regenerated with `export-corpus.sql`) in Testcontainers and fails if the hit rate falls below 23/25. The full run is `DB_URL=jdbc:postgresql://localhost:$(docker port opo-agent-postgres-1 5432/tcp | cut -d: -f2)/opo ./mvnw test -Dtest=RetrievalEvalFullRunTests -Deval.full=true`; the report goes to `target/retrieval-eval-report.txt`. **Baseline (2026-12-29):** full-text search (`to_tsvector('spanish')`, query terms joined with OR, top 5 fragments, versions in force today), real corpus of the three initial norms (823 fragments in force): **84 % (21/25)**. By norm: Ley 39/2015 83 % (10/12), Ley 40/2015 100 % (5/5), Constitución Española 75 % (6/8). By type: `deadline` 100 % (4/4), `concept` 76 % (13/17), `direct-reference` 100 % (4/4). Misses: q13 (equality before the law, CE 14), q21 (extending a deadline, Ley 39/2015 art. 23), q23 (rights of citizens, art. 13) and q24 (the King's powers, CE 62/63): paraphrased questions that share few words with the article. On the recorded corpus the same run gives 92 % (23/25). With the first 20 questions, written close to the articles' own wording, the baseline was 95 %: that set was too easy to show an improvement.
 
 ## P1-10: Spike: local ONNX embeddings
 
