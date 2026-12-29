@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /** Full-text search over the stored fragments. */
-public interface FragmentSearchPort {
+public interface FullTextSearchPort {
 
     /**
      * At most {@code topK} fragments containing any word of {@code text}, best first (the more distinct words a

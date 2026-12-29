@@ -2,7 +2,7 @@ package io.github.alvarobem.opoagent.rag.adapter.out.persistence;
 
 import io.github.alvarobem.opoagent.rag.application.port.out.EmbeddingPort;
 import io.github.alvarobem.opoagent.rag.application.port.out.FragmentEmbeddingStorePort;
-import io.github.alvarobem.opoagent.rag.application.port.out.FragmentSearchPort;
+import io.github.alvarobem.opoagent.rag.application.port.out.VectorSearchPort;
 import io.github.alvarobem.opoagent.rag.domain.Embedding;
 import io.github.alvarobem.opoagent.support.PostgresTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Vector search against real pgvector. The model is replaced by a fake that always puts a question at (1, 0, ...),
  * so what is tested is the SQL: the order by cosine distance, the in-force filter and the embedded-only rule.
  */
-@SpringBootTest(properties = "opo.rag.search=vector")
+@SpringBootTest
 @ActiveProfiles("test")
 @Import({PostgresTestConfiguration.class, JdbcVectorFragmentSearchAdapterTests.FakeModel.class})
 class JdbcVectorFragmentSearchAdapterTests {
@@ -39,7 +39,7 @@ class JdbcVectorFragmentSearchAdapterTests {
     static final List<String> QUESTIONS = new ArrayList<>();
 
     @Autowired
-    FragmentSearchPort search;
+    VectorSearchPort search;
 
     @Autowired
     FragmentEmbeddingStorePort embeddings;

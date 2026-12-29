@@ -1,6 +1,6 @@
 package io.github.alvarobem.opoagent.rag.adapter.out.persistence;
 
-import io.github.alvarobem.opoagent.rag.application.port.out.FragmentSearchPort;
+import io.github.alvarobem.opoagent.rag.application.port.out.FullTextSearchPort;
 import io.github.alvarobem.opoagent.rag.application.port.out.FragmentStorePort;
 import io.github.alvarobem.opoagent.rag.domain.ArticleVersion;
 import io.github.alvarobem.opoagent.rag.domain.Fragment;
@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @ActiveProfiles("test")
 @Import(PostgresTestConfiguration.class)
-class JdbcFragmentSearchAdapterTests {
+class JdbcFullTextSearchAdapterTests {
 
     private static final LocalDate D2015 = LocalDate.of(2015, 10, 2);
     private static final LocalDate D2020 = LocalDate.of(2020, 1, 1);
@@ -32,7 +32,7 @@ class JdbcFragmentSearchAdapterTests {
     FragmentStorePort store;
 
     @Autowired
-    FragmentSearchPort search;
+    FullTextSearchPort search;
 
     @Autowired
     JdbcTemplate jdbc;

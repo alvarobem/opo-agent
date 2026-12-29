@@ -11,7 +11,7 @@ public interface ArticleLookupPort {
 
     /**
      * Every fragment, by position, of the version of {@code reference} in force on {@code onDate}; empty when there
-     * is none. In force means the same as in {@link FragmentSearchPort}. If more than one version is in force, only
+     * is none. In force means the same as in {@link FullTextSearchPort}. If more than one version is in force, only
      * the one that started last is returned, so an article is never a mix of two versions. The norm and the article
      * must match as written, ignoring case.
      */
