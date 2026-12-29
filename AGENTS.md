@@ -142,6 +142,7 @@ Design rules:
 - Inject `Clock`. No `LocalDate.now()` in domain or application.
 - Prompts are versioned files in `src/main/resources/prompts/`. Persist model and prompt version with each generated question.
 - Create a port only for a real boundary (I/O, LLM, clock, another module). No interface-per-class.
+- Spring owns the object graph. Every collaborator (an object with behavior or dependencies: services, domain services such as `ReciprocalRankFusion`, adapters, parsers, clients, throttles, mappers with logic) is a singleton bean, injected by constructor. Never `new` a collaborator in production code, in any layer. Declare it with `@Service`/`@Component` where Spring annotations are allowed (`application`, `adapter`), or with `@Bean` in a `@Configuration` class under `config/` (parameters read from properties with `@Value`) when it cannot be annotated: `domain` imports only the JDK, and third-party classes. The only `new` allowed in production code are inside those `@Bean` methods and for data: entities, value objects, records, DTOs and results. A collaborator that holds mutable per-use state is not a singleton: inject a factory or make it a `prototype` bean, and say why. Tests build collaborators by hand, without a Spring context.
 
 ## Java
 
