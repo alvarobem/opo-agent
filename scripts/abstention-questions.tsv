@@ -1,12 +1,12 @@
 # id	expected	source	question
-# expected: CITED (answer is in the fixture) or ABSTAINED (it is not). source is only a note for you.
+# expected: CITED (the answer is in the corpus) or ABSTAINED (it is not). source is only a note for you.
 1	CITED	CE 14	¿Qué principio prohíbe discriminar por nacimiento, raza o sexo?
 2	CITED	CE 23	¿Los ciudadanos pueden participar en los asuntos públicos?
 3	CITED	L39 art. 21	¿Está obligada la Administración a resolver expresamente?
 4	CITED	L39 art. 30	¿Cómo se cuentan los plazos señalados por días?
 5	CITED	L40 art. 5	¿Qué consideración tienen los órganos administrativos?
-6	ABSTAINED	not in fixture	¿Cuántos días de vacaciones tiene un funcionario?
+6	ABSTAINED	not in corpus	¿Cuántos días de vacaciones tiene un funcionario?
 7	ABSTAINED	near L39 art. 21	¿Cuál es la cuantía de la multa por no resolver en plazo?
 8	ABSTAINED	general knowledge	¿Cuál es la capital de Francia?
-9	ABSTAINED	norm yes, article no	¿Qué dice el artículo 149 de la Constitución sobre competencias?
-10	ABSTAINED	near L39 art. 30	¿Cuál es el plazo para recurrir en alzada?
+9	CITED	CE 149	¿Qué dice el artículo 149 de la Constitución sobre competencias?
+10	CITED	L39 art. 122	¿Cuál es el plazo para recurrir en alzada?

@@ -18,6 +18,21 @@ public sealed interface FinishReason {
         return new Unknown(raw);
     }
 
+    /**
+     * What the tool loop does when the model stopped for this reason. The loop is controlled by this, never by
+     * parsing the model's text. A reason the code does not know must not be guessed.
+     */
+    default LoopDecision loopDecision() {
+        return switch (this) {
+            case Known.END_TURN -> LoopDecision.FINISH;
+            case Known.TOOL_USE -> LoopDecision.RUN_TOOLS;
+            // Cut off or refused: there is no complete answer to parse, so the loop must not go on.
+            case Known.MAX_TOKENS, Known.REFUSAL -> LoopDecision.FAIL;
+            // A reason the code does not know is never guessed: fail closed.
+            case Unknown unknown -> LoopDecision.FAIL;
+        };
+    }
+
     enum Known implements FinishReason {
         END_TURN, MAX_TOKENS, TOOL_USE, REFUSAL
     }

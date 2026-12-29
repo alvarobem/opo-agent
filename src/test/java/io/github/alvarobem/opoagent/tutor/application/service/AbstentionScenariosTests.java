@@ -5,6 +5,7 @@ import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import io.github.alvarobem.opoagent.tutor.domain.Article;
 import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
 import io.github.alvarobem.opoagent.tutor.domain.ModelAnswer;
+import io.github.alvarobem.opoagent.tutor.domain.ResearchedAnswer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -39,7 +40,7 @@ class AbstentionScenariosTests {
 
     static Stream<Scenario> scenarios() {
         return Stream.of(
-                // inside the fixture: the model cites the article that answers
+                // inside the corpus: the model cites the article that answers
                 new Scenario("¿Qué principio prohíbe discriminar por nacimiento, raza o sexo?",
                         new ModelAnswer("Igualdad ante la ley.", List.of(CE_14)), true),
                 new Scenario("¿Los ciudadanos pueden participar en los asuntos públicos?",
@@ -50,7 +51,7 @@ class AbstentionScenariosTests {
                         new ModelAnswer("Por días hábiles.", List.of(L39_30)), true),
                 new Scenario("¿Qué consideración tienen los órganos administrativos?",
                         new ModelAnswer("Unidades administrativas.", List.of(L40_5)), true),
-                // outside the fixture: the model reports no support (empty citations)
+                // outside the corpus: the model reports no support (empty citations)
                 new Scenario("¿Cuántos días de vacaciones tiene un funcionario?",
                         new ModelAnswer("Los artículos no permiten responder.", List.of()), false),
                 new Scenario("¿Cuál es la cuantía de la multa por no resolver en plazo?",
@@ -68,7 +69,7 @@ class AbstentionScenariosTests {
     @MethodSource("scenarios")
     @DisplayName("the code decides cited or abstained from the model's reply")
     void decidesFromTheModelReply(Scenario scenario) {
-        var service = new AskQuestionService(question -> CORPUS, (question, articles) -> scenario.modelReply());
+        var service = new AskQuestionService(question -> new ResearchedAnswer(scenario.modelReply(), CORPUS));
 
         AskQuestionResult outcome = service.ask(new AskQuestionCommand(scenario.question()));
 

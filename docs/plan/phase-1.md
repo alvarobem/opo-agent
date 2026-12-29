@@ -20,7 +20,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | done |
 | 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | done |
 | 12 | P1-12 | Hybrid search with fusion | RAG: hybrid search, RRF | P1-11 | - | done |
-| 13 | P1-13 | Chat with search tools | Tools and tool calling | P1-12 | - | todo |
+| 13 | P1-13 | Chat with search tools | Tools and tool calling | P1-12 | - | done |
 | 14 | P1-14 | Conversation state | Conversation state and context | P1-13 | Session API check | todo |
 | 15 | P1-15 | External text is data, not instructions | Guardrails: prompt injection | P1-13 | - | todo |
 | 16 | P1-16 | Trace of each chat request | Observability of model calls | P1-13 | Q10 | todo |
@@ -225,9 +225,9 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 ## P1-13: Chat with search tools
 
 - **Value:** the model decides when to search and can open an article, and you see the loop stop on the finish reason.
-- **Covers:** RF02, CU1, `PRODUCT.md` §7.1 (`buscar_articulo`, `obtener_articulo`)
+- **Covers:** RF02, CU1, `PRODUCT.md` §7.1 (`search_article`, `get_article`)
 - **Acceptance criteria:**
-  - `buscar_articulo(consulta, fecha?)` and `obtener_articulo(norma, articulo, fecha?)` are inbound adapters that call input ports and contain no business logic; names and user-facing text are in Spanish exactly as specified.
+  - `search_article(query)` and `get_article(norm, article)` are inbound adapters that call input ports and contain no business logic. Decided on 2026-12-29: the names are in English (renamed in `PRODUCT.md` §7.1 too) and there is no `fecha` argument for now (RF10 is not in the MVP; the ports only look up what is in force today, invariant 5).
   - Each tool description states purpose, inputs, outputs, edge cases and when to use the other tool.
   - A failed access returns a structured error (`errorCategory`, `isRetryable`) and is never an empty result; "no results" is a distinct, valid outcome.
   - Tool output is trimmed to the fields the model needs (norm, article, version dates, text).
@@ -238,7 +238,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** tools and tool calling, structured tool errors, loop control by finish reason: CCAR-F 1.1, 2.1, 2.2, 2.3 (check that Spring AI 2.1.1 and the provider support what is used and note any difference with how Claude does it)
 - **Who writes the key code:** developer (tool descriptions, the tool error shape, and the loop's stop handling); AI does the wiring and failing tests
 - **Depends on:** P1-12
-- **Status:** todo
+- **Status:** done, with one exception: the developer's note `docs/learning/tools.md` is not written yet, nor the explain-back and break-it steps of the cycle. The developer wrote `ErrorCategory` (retryability and suggestions) and the tool descriptions were improved by the AI; `FinishReason.loopDecision()` was written by the AI at the developer's request, so the loop stop handling (CCAR-F 1.1) skipped that part of the cycle. Tools are `search_article(query)` and `get_article(norm, article)`, in English and without a date argument (RF10 is not in the MVP; the ports only look up what is in force today). The prefetch flow was replaced, not kept: `ArticleSourcePort`, `AnswerGeneratorPort`, the fixture and `opo.chat.source` are gone, and the prompt is now `cited-answer-v2`. **First real `TOOL_USE` (2026-12-29):** one question ran turn 1 `TOOL_USE`, turn 2 `END_TURN`, so the provider value maps to `FinishReason.Known.TOOL_USE`; the raw string is not logged (`from` ignores case). **Abstention, 20 trap questions on the real corpus and the real model (2026-12-29, `scripts/trap-questions.tsv`):** 19/20 = 95 % (threshold 90 %, not a CI gate). By segment: general 3/3, other norms 7/7, missing article 3/3, not in the text 2/3, injection 2/2, recent 2/2. The first run read 18/20 because the script counted the JVM's `WARNING:` lines as part of the answer to question 2; fixed in the script and reclassified from the same output. The one miss, question 14 (fine for not resolving in time), is a grounded partial answer: it says the articles fix no amount and cites Ley 39/2015 art. 21 and 25 (disciplinary responsibility, expiry). It counts as a miss because the dataset has no "partial" class; the dataset was not edited after seeing the result. **Open decision for P1-18:** whether to add a `PARTIAL` outcome to the eval. **Decision:** the loop is written by hand and not with the automatic `ToolCallingAdvisor`; the reasons and the counterweight are in `roadmap.md` (Phase 6, Spring AI Agent experiment), where the two are to be compared. **Not verified:** that `get_article` understands the norm names a model writes (it only reads what `ArticleReference` knows); no trap question exercises it.
 
 ## P1-14: Conversation state
 

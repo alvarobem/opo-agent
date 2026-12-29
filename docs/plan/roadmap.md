@@ -29,6 +29,7 @@ No calendar dates: weekly hours are not known yet (see open questions).
 - Phase 4: change audit, BOE watcher, query on a date
 - Phase 5: MCP server, MCP calendar client with confirmation
 - Phase 6: study plan, oral mock exam, Spring AI Agent experiment
+  - Input for the Spring AI Agent experiment (from P1-13): the chat loop is written by hand (`AnthropicAnswerResearcherAdapter`) instead of using the automatic `ToolCallingAdvisor`. Reasons: P1-13 asked to see the loop stop on the finish reason and to observe `TOOL_USE`; the advisor decides with `hasToolCalls()` and hides each turn; its builder in Spring AI 2.1.1 exposes no iteration cap; and P1-16 needs every model call to pass through our code. Counterweight: it was not strictly necessary, since the advisor plus a check of the final finish reason would take almost the same decisions with less code, and the manual loop depends on `ToolCallingManager`, which changes between Spring AI versions. The experiment should replace the manual loop with the automatic one, keep `AnthropicAnswerResearcherAdapterTests` as the contract, and compare code size, failure messages and what each approach lets us observe.
 
 `PRODUCT.md` §3 also lists CU3 (timed mock exam), which no phase or RF covers (see open questions).
 

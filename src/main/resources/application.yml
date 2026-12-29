@@ -39,9 +39,10 @@ opo:
     # The BOE documents no rate limit; the spike (P1-03) worked at about 3 requests per second without errors.
     min-request-interval: 350ms
   chat:
-    # corpus: the best fragments for each question. fixture: the 10 hand-loaded articles (abstention eval only)
-    source: corpus
+    # Fragments one search tool call returns at most
     top-k: 5
+    # Safety net of the tool loop: model calls in one question. The loop ends on the finish reason, not on this.
+    max-tool-iterations: 6
     console:
       enabled: false
   smoke:
