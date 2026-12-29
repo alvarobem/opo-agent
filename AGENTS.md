@@ -177,6 +177,8 @@ Requires JDK 25 (`sdk env`). Maven uses `.mvn/settings.xml` (Central only). Keep
 ./mvnw spring-boot:run
 ./mvnw spring-boot:run -Dspring-boot.run.arguments=--opo.ingestion.norm=BOE-A-1978-31229   # ingest one norm; safe to repeat
 ./mvnw spring-boot:run -Dspring-boot.run.arguments=--opo.ingestion.initial-corpus=true   # ingest the three initial norms; safe to repeat, resumes after a crash
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--opo.rag.index=true   # split the ingested versions into fragments; safe to repeat
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--opo.rag.embed=true   # embed the fragments that have none (downloads a 470 MB model the first time); safe to repeat, resumes after a crash
 docker compose up -d                    # postgres only; spring-boot:run also starts it by itself
 docker compose --profile deploy up -d   # postgres + app; needs DB_PASSWORD in .env (DB_PORT optional)
 ```

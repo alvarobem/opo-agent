@@ -18,7 +18,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | done |
 | 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | done |
 | 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | done |
-| 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | todo |
+| 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | done |
 | 12 | P1-12 | Hybrid search with fusion | RAG: hybrid search, RRF | P1-11 | - | todo |
 | 13 | P1-13 | Chat with search tools | Tools and tool calling | P1-12 | - | todo |
 | 14 | P1-14 | Conversation state | Conversation state and context | P1-13 | Session API check | todo |
@@ -204,7 +204,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** RAG: embeddings and similarity search
 - **Who writes the key code:** developer (the embedding adapter that applies the prefixes and the query construction); AI does the migration and wiring
 - **Depends on:** P1-09, P1-10
-- **Status:** todo
+- **Status:** done, with one exception. Vector search answers when `opo.rag.search=vector` (full text stays the default until P1-12). Fragments are embedded with `--opo.rag.embed=true`, which is idempotent and resumable (it only takes fragments with no embedding). Eval hit rate @5 on 25 cases: full text 84% (21/25), vector 96% (24/25); Constitución 75% to 100%, Ley 39/2015 83% to 92%, `concept` 76% to 94%; q21 (Ley 39/2015 art. 23) misses in both. The sample is small: one case moves 4 points. **Skipped by the developer:** the experiment that removes the prefixes and the note `docs/learning/embeddings.md` (concept: embeddings and the `passage:`/`query:` prefixes). **Open risk for P1-12:** vector search always returns the `topK` nearest fragments, so it never finds "nothing" and the abstention of invariant 2 needs a similarity threshold or the fusion.
 
 ## P1-12: Hybrid search with fusion
 
