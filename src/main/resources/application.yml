@@ -19,8 +19,11 @@ opo:
   rag:
     # Size limit of a fragment in characters; a single paragraph longer than this stays alone. Run with --opo.rag.index=true
     fragment-max-chars: 1500
-    # fulltext (default) or vector. One of them answers searches; hybrid replaces this switch in P1-12.
-    search: fulltext
+    # fulltext, vector or hybrid (default): which search answers a question. Hybrid fuses the other two with
+    # Reciprocal Rank Fusion. Eval P1-12 (25 cases, hit rate @5): fulltext 84 %, vector 96 %, hybrid 92 %.
+    search: hybrid
+    # Reciprocal Rank Fusion constant: the larger it is, the less the first positions weigh over the following ones.
+    rrf-k: 60
     embedding:
       model-uri: https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/onnx/model.onnx
       tokenizer-uri: https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/tokenizer.json

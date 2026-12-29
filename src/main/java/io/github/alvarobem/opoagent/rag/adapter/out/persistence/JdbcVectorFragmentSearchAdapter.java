@@ -1,10 +1,9 @@
 package io.github.alvarobem.opoagent.rag.adapter.out.persistence;
 
 import io.github.alvarobem.opoagent.rag.application.port.out.EmbeddingPort;
-import io.github.alvarobem.opoagent.rag.application.port.out.FragmentSearchPort;
+import io.github.alvarobem.opoagent.rag.application.port.out.VectorSearchPort;
 import io.github.alvarobem.opoagent.rag.domain.RetrievedFragment;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Vector search over {@code fragment.embedding}, used when {@code opo.rag.search=vector}.
+ * Vector search over {@code fragment.embedding}.
  *
  * <ol>
  *   <li>The question is embedded as a question (see {@link EmbeddingPort}).</li>
@@ -24,9 +23,8 @@ import java.util.List;
  * matches". Deciding that nothing supports the answer is not this adapter's job yet.
  */
 @Component
-@ConditionalOnProperty(name = "opo.rag.search", havingValue = "vector")
 @RequiredArgsConstructor
-class JdbcVectorFragmentSearchAdapter implements FragmentSearchPort {
+class JdbcVectorFragmentSearchAdapter implements VectorSearchPort {
 
     private final JdbcClient jdbc;
     private final EmbeddingPort embedder;

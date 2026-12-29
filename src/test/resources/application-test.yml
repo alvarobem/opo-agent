@@ -1,6 +1,10 @@
 # Applied on top of application.yml by tests annotated with @ActiveProfiles("test").
 # Keeps runners that block on stdin or call a real model out of every Spring test context.
 opo:
+  rag:
+    # The recorded corpus of the CI eval has no embeddings, and hybrid would load the 470 MB model. The hybrid and
+    # vector results come from the full run (RetrievalEvalFullRunTests), which overrides this with -Dopo.rag.search.
+    search: fulltext
   chat:
     console:
       enabled: false

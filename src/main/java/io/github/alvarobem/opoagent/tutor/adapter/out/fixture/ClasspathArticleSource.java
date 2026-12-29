@@ -27,7 +27,7 @@ class ClasspathArticleSource implements ArticleSourcePort {
 
     @Value("${opo.chat.fixture:classpath:fixtures/articles.json}")
     private final Resource file;
-    private final JsonMapper mapper = JsonMapper.builder().build();
+    private final JsonMapper mapper;
 
     @Override
     public List<Article> findRelevant(String question) {

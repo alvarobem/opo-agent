@@ -1,9 +1,8 @@
 package io.github.alvarobem.opoagent.rag.adapter.out.persistence;
 
-import io.github.alvarobem.opoagent.rag.application.port.out.FragmentSearchPort;
+import io.github.alvarobem.opoagent.rag.application.port.out.FullTextSearchPort;
 import io.github.alvarobem.opoagent.rag.domain.RetrievedFragment;
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -27,9 +26,8 @@ import java.util.List;
  * </ol>
  */
 @Component
-@ConditionalOnProperty(name = "opo.rag.search", havingValue = "fulltext", matchIfMissing = true)
 @RequiredArgsConstructor
-class JdbcFragmentSearchAdapter implements FragmentSearchPort {
+class JdbcFullTextSearchAdapter implements FullTextSearchPort {
 
     private final JdbcClient jdbc;
 

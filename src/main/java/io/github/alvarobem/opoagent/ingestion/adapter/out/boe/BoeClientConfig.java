@@ -15,14 +15,25 @@ import java.time.Duration;
 class BoeClientConfig {
 
     @Bean
+    BoeXmlParser boeXmlParser() {
+        return new BoeXmlParser();
+    }
+
+    // Stateful and synchronized: it must stay one shared singleton so BOE requests are spaced globally.
+    @Bean
+    RequestThrottle boeRequestThrottle(@Value("${opo.boe.min-request-interval}") Duration minRequestInterval) {
+        return RequestThrottle.every(minRequestInterval);
+    }
+
+    @Bean
     ConsolidatedLegislationPort legislacionConsolidadaPort(
             RestClient.Builder builder,
             @Value("${opo.boe.base-url}") String baseUrl,
             @Value("${opo.boe.user-agent}") String userAgent,
-            @Value("${opo.boe.min-request-interval}") Duration minRequestInterval) {
+            BoeXmlParser boeXmlParser,
+            RequestThrottle boeRequestThrottle) {
         var restClient = builder.baseUrl(baseUrl).defaultHeader(HttpHeaders.USER_AGENT, userAgent).build();
-        return new BoeLegislationAdapter(boeApi(restClient), new BoeXmlParser(),
-                RequestThrottle.every(minRequestInterval));
+        return new BoeLegislationAdapter(boeApi(restClient), boeXmlParser, boeRequestThrottle);
     }
 
     static BoeApi boeApi(RestClient restClient) {

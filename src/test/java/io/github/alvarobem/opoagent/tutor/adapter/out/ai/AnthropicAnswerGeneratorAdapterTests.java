@@ -1,5 +1,6 @@
 package io.github.alvarobem.opoagent.tutor.adapter.out.ai;
 
+import io.github.alvarobem.opoagent.tutor.adapter.out.ai.dto.CitedAnswerDto;
 import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
 import io.github.alvarobem.opoagent.tutor.domain.ModelAnswer;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.core.io.ByteArrayResource;
 
 import java.util.List;
@@ -53,6 +55,7 @@ class AnthropicAnswerGeneratorAdapterTests {
                         ChatGenerationMetadata.builder().finishReason(finishReason).build())))
                 .build();
         return new AnthropicAnswerGeneratorAdapter(ChatClient.builder(model).build(),
-                new CitedAnswerPrompt(new ByteArrayResource("test prompt".getBytes())));
+                new CitedAnswerPrompt(new ByteArrayResource("test prompt".getBytes())),
+                new BeanOutputConverter<>(CitedAnswerDto.class));
     }
 }

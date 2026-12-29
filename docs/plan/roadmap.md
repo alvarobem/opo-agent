@@ -21,6 +21,7 @@ No calendar dates: weekly hours are not known yet (see open questions).
 - Phase 1: local embeddings, exact, vector and text search with fusion
 - Phase 1: chat with citations and abstention, restricted Telegram bot
 - Phase 1: 50-question dataset and retrieval eval
+- Phase 1: title and chapter of each article as citable metadata (P1-19, added 2026-12-29)
 - Phase 2: question generation and code checks
 - Phase 2: independent verifier and retries
 - Phase 2: tests, grading and question flagging
@@ -49,4 +50,5 @@ No calendar dates: weekly hours are not known yet (see open questions).
 | Q13 | Telegram bot token and your Telegram user id: do you have them (create the bot with BotFather)? | P1-17 only |
 | Q14 | Module placement: phase 0 created a `tutor` module, which is not in the `AGENTS.md` module list. Proposal: the chat stays in `tutor`; ingestion goes in `ingestion`, retrieval in `rag`, the dataset harness in `evals`. A `rag` to `tutor` dependency goes through ports. Confirm or rename. | Nothing, but decide before P1-05 |
 | Q15 | The 90 % retrieval threshold (§12) is a proposal. Is phase 1 closed when the measurement is recorded (planned), or only when the threshold is met? | P1-18 |
+| Q16 | `PRODUCT.md` line 102 lists `título` and `capítulo` as fragment metadata, but §11 and the ingested corpus store no title or chapter. Resolved by P1-19 (story added 2026-12-29); confirm it belongs in phase 1 before P1-18's final run. | P1-19 placement only |
 | Q11 | CU3 (timed mock exam with penalty) has no RF and no phase. | Nothing in phase 0; decide before detailing phase 2 |
