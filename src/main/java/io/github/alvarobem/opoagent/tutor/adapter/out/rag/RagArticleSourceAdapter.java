@@ -42,7 +42,8 @@ class RagArticleSourceAdapter implements ArticleSourcePort {
 
     @Override
     public List<Article> findRelevant(String question) {
-        return switch (lookup.lookup(new LookupArticleQuery(question))) {
+        LookupArticleQuery lookupArticleQuery = new LookupArticleQuery(question);
+        return switch (lookup.lookup(lookupArticleQuery)) {
             case LookupArticleResult.Found found -> assemble(found.fragments());
             // The person asked for that article: another one, found by search, would be a wrong answer.
             case LookupArticleResult.NotFound notFound -> List.of();
