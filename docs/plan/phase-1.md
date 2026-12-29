@@ -20,7 +20,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | done |
 | 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | done |
 | 12 | P1-12 | Hybrid search with fusion | RAG: hybrid search, RRF | P1-11 | - | done |
-| 13 | P1-13 | Chat with search tools | Tools and tool calling | P1-12 | - | todo |
+| 13 | P1-13 | Chat with search tools | Tools and tool calling | P1-12 | - | done |
 | 14 | P1-14 | Conversation state | Conversation state and context | P1-13 | Session API check | todo |
 | 15 | P1-15 | External text is data, not instructions | Guardrails: prompt injection | P1-13 | - | todo |
 | 16 | P1-16 | Trace of each chat request | Observability of model calls | P1-13 | Q10 | todo |
