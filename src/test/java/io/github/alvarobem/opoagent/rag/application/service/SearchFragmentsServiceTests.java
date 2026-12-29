@@ -35,9 +35,9 @@ class SearchFragmentsServiceTests {
     @Test
     void returnsTheHitsInTheOrderTheStoreGaveThemWithTheirCitationFields() {
         var best = new RetrievedFragment("Ley 39/2015", "30", LocalDate.of(2015, 10, 2), "BOE-A-2015-10565",
-                "Artículo 30. Cómputo de plazos.", 0.56);
+                "Artículo 30. Cómputo de plazos.", 0, 0.56);
         var second = new RetrievedFragment("Ley 39/2015", "80", LocalDate.of(2015, 10, 2), "BOE-A-2015-10565",
-                "Artículo 80. Emisión de informes.", 0.32);
+                "Artículo 80. Emisión de informes.", 0, 0.32);
         var service = new SearchFragmentsService((text, topK, date) -> List.of(best, second), CLOCK);
 
         var result = service.search(new SearchFragmentsQuery("plazos", 5));

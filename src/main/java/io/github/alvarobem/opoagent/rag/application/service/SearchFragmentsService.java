@@ -28,6 +28,6 @@ class SearchFragmentsService implements SearchFragmentsUseCase {
 
     private static Hit toHit(RetrievedFragment fragment) {
         return new Hit(fragment.norm(), fragment.article(), fragment.versionDate(), fragment.boeId(),
-                fragment.text(), fragment.rank());
+                fragment.text(), fragment.position(), fragment.rank());
     }
 }

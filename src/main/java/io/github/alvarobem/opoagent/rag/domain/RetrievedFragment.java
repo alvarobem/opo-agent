@@ -8,7 +8,7 @@ import java.util.Objects;
  * and {@code boeId} the BOE document it was published in. {@code rank} orders the hits of one search only.
  */
 public record RetrievedFragment(String norm, String article, LocalDate versionDate, String boeId, String text,
-                                double rank) {
+                                int position, double rank) {
 
     public RetrievedFragment {
         requireText(norm, "norm");
@@ -16,6 +16,9 @@ public record RetrievedFragment(String norm, String article, LocalDate versionDa
         requireText(boeId, "boeId");
         requireText(text, "text");
         Objects.requireNonNull(versionDate, "versionDate");
+        if (position < 0) {
+            throw new IllegalArgumentException("position must not be negative");
+        }
     }
 
     private static void requireText(String value, String name) {

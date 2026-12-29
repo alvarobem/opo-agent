@@ -34,7 +34,7 @@ class JdbcFragmentSearchAdapter implements FragmentSearchPort {
     @Override
     public List<RetrievedFragment> search(String text, int topK, LocalDate onDate) {
         return jdbc.sql("""
-                        SELECT f.norm_name, f.article, f.in_force_from, f.amending_norm_id, f.text,
+                        SELECT f.norm_name, f.article, f.in_force_from, f.amending_norm_id, f.text, f.position,
                                ts_rank(f.search_vector, q.query) AS rank
                         FROM fragment f,
                              (SELECT replace(plainto_tsquery('spanish', :text)::text, '&', '|')::tsquery) AS q(query)
@@ -50,7 +50,7 @@ class JdbcFragmentSearchAdapter implements FragmentSearchPort {
                 .param("topK", topK)
                 .query((rs, i) -> new RetrievedFragment(rs.getString("norm_name"), rs.getString("article"),
                         rs.getObject("in_force_from", LocalDate.class), rs.getString("amending_norm_id"),
-                        rs.getString("text"), rs.getDouble("rank")))
+                        rs.getString("text"), rs.getInt("position"), rs.getDouble("rank")))
                 .list();
     }
 }
