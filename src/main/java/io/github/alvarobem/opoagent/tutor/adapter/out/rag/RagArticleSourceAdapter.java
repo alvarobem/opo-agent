@@ -1,7 +1,10 @@
 package io.github.alvarobem.opoagent.tutor.adapter.out.rag;
 
+import io.github.alvarobem.opoagent.rag.application.port.in.LookupArticleUseCase;
 import io.github.alvarobem.opoagent.rag.application.port.in.SearchFragmentsUseCase;
+import io.github.alvarobem.opoagent.rag.application.query.LookupArticleQuery;
 import io.github.alvarobem.opoagent.rag.application.query.SearchFragmentsQuery;
+import io.github.alvarobem.opoagent.rag.application.result.LookupArticleResult;
 import io.github.alvarobem.opoagent.rag.application.result.SearchFragmentsResult.Hit;
 import io.github.alvarobem.opoagent.tutor.application.port.out.ArticleSourcePort;
 import io.github.alvarobem.opoagent.tutor.domain.Article;
@@ -18,9 +21,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
- * The articles the model may use are the best fragments the rag module finds for the question, through its input
- * port. The fragments of one article are assembled into a single {@link Article}, so the model sees each article
- * once and not as several unrelated pieces.
+ * The articles the model may use come from the rag module, through its input ports. A question that names one article
+ * ("art. 122 de la 39/2015") is answered from exactly that article; any other question gets the best fragments the
+ * search finds. The fragments of one article are assembled into a single {@link Article}, so the model sees each
+ * article once and not as several unrelated pieces.
  */
 @Component
 @ConditionalOnProperty(name = "opo.chat.source", havingValue = "corpus", matchIfMissing = true)
@@ -30,6 +34,7 @@ class RagArticleSourceAdapter implements ArticleSourcePort {
     /** Placed between two fragments of the same article when the text between them was not retrieved. */
     static final String OMISSION = "[…]";
 
+    private final LookupArticleUseCase lookup;
     private final SearchFragmentsUseCase search;
 
     @Value("${opo.chat.top-k}")
@@ -37,8 +42,13 @@ class RagArticleSourceAdapter implements ArticleSourcePort {
 
     @Override
     public List<Article> findRelevant(String question) {
-        SearchFragmentsQuery query = new SearchFragmentsQuery(question, topK);
-        return assemble(search.search(query).fragments());
+        return switch (lookup.lookup(new LookupArticleQuery(question))) {
+            case LookupArticleResult.Found found -> assemble(found.fragments());
+            // The person asked for that article: another one, found by search, would be a wrong answer.
+            case LookupArticleResult.NotFound notFound -> List.of();
+            case LookupArticleResult.NoReference noReference ->
+                    assemble(search.search(new SearchFragmentsQuery(question, topK)).fragments());
+        };
     }
 
     /**
