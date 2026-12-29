@@ -14,7 +14,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 4 | P1-04 | BOE client and XML parser | plumbing | P1-03 | - | done |
 | 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | done |
 | 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | done |
-| 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | todo |
+| 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | done |
 | 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | todo |
 | 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | todo |
 | 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | todo |
@@ -141,7 +141,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** RAG: chunking, metadata and retrieval before generation; every claim keeps source and date: CCAR-F 5.6
 - **Who writes the key code:** developer (the chunking rule: size limit and split rule, and how retrieved fragments are placed in the prompt); AI does the migration, persistence and the search adapter
 - **Depends on:** P1-02, P1-06
-- **Status:** todo
+- **Status:** done. Deviation: the fixture stays in `src/main/resources` behind `opo.chat.source=fixture` because `scripts/abstention-eval.sh` (P1-02) runs on it.
 
 ## P1-08: Exact article reference lookup
 
