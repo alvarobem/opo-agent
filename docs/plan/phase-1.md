@@ -225,9 +225,9 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 ## P1-13: Chat with search tools
 
 - **Value:** the model decides when to search and can open an article, and you see the loop stop on the finish reason.
-- **Covers:** RF02, CU1, `PRODUCT.md` §7.1 (`buscar_articulo`, `obtener_articulo`)
+- **Covers:** RF02, CU1, `PRODUCT.md` §7.1 (`search_article`, `get_article`)
 - **Acceptance criteria:**
-  - `buscar_articulo(consulta, fecha?)` and `obtener_articulo(norma, articulo, fecha?)` are inbound adapters that call input ports and contain no business logic; names and user-facing text are in Spanish exactly as specified.
+  - `search_article(query)` and `get_article(norm, article)` are inbound adapters that call input ports and contain no business logic. Decided on 2026-12-29: the names are in English (renamed in `PRODUCT.md` §7.1 too) and there is no `fecha` argument for now (RF10 is not in the MVP; the ports only look up what is in force today, invariant 5).
   - Each tool description states purpose, inputs, outputs, edge cases and when to use the other tool.
   - A failed access returns a structured error (`errorCategory`, `isRetryable`) and is never an empty result; "no results" is a distinct, valid outcome.
   - Tool output is trimmed to the fields the model needs (norm, article, version dates, text).

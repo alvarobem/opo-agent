@@ -112,18 +112,18 @@ Regla de diseño: **solo es agente lo que necesita decidir**. El resto es códig
 
 | Tool | Efecto | Confirmación |
 |---|---|---|
-| `buscar_articulo(consulta, fecha?)` | Lectura | No |
-| `obtener_articulo(norma, articulo, fecha?)` | Lectura | No |
-| `generar_test(tema, n, dificultad)` | Crea preguntas | No |
-| `registrar_respuesta(pregunta, opcion)` | Escritura | No |
-| `repasos_pendientes()` | Lectura | No |
-| `convocatorias(filtro)` | Lectura | No |
-| `cambios_desde(fecha)` | Lectura | No |
-| `crear_recordatorio(fecha, texto)` | Escritura externa | **Sí** |
+| `search_article(query, date?)` | Lectura | No |
+| `get_article(norm, article, date?)` | Lectura | No |
+| `generate_test(topic, n, difficulty)` | Crea preguntas | No |
+| `record_answer(question, option)` | Escritura | No |
+| `pending_reviews()` | Lectura | No |
+| `exam_calls(filter)` | Lectura | No |
+| `changes_since(date)` | Lectura | No |
+| `create_reminder(date, text)` | Escritura externa | **Sí** |
 
 ### 7.2 Servidor MCP
 
-Expone `buscar_articulo`, `obtener_articulo`, `generar_test`, `convocatorias` y `cambios_desde` por Streamable HTTP, con autenticación por token y límite de peticiones.
+Expone `search_article`, `get_article`, `generate_test`, `exam_calls` y `changes_since` por Streamable HTTP, con autenticación por token y límite de peticiones.
 
 ### 7.3 Cliente MCP
 
