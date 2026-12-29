@@ -17,7 +17,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | done |
 | 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | done |
 | 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | done |
-| 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | todo |
+| 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | done |
 | 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | todo |
 | 12 | P1-12 | Hybrid search with fusion | RAG: hybrid search, RRF | P1-11 | - | todo |
 | 13 | P1-13 | Chat with search tools | Tools and tool calling | P1-12 | - | todo |
@@ -188,7 +188,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** plumbing (spike)
 - **Who writes the key code:** AI (throwaway)
 - **Depends on:** P1-07
-- **Status:** todo
+- **Status:** done. Note in `docs/plan/spike-embeddings.md`. `multilingual-e5-small` works with `spring-ai-transformers` (approved): 384 floats, 1.7 s load, 100 passages in 0.76 s. Cost: 470 MB model and 207 MB of PyTorch natives that DJL downloads at runtime; both matter for CI and Compose.
 
 ## P1-11: Vector search
 
