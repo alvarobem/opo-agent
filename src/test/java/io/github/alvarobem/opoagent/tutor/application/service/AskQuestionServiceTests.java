@@ -21,7 +21,7 @@ class AskQuestionServiceTests {
     @Test
     void giveTheModelTheCorpusAndCheckItsAnswer() {
         var seen = new Object() { String question; List<Article> articles; };
-        var service = new AskQuestionService(() -> CORPUS, (question, articles) -> {
+        var service = new AskQuestionService(question -> CORPUS, (question, articles) -> {
             seen.question = question;
             seen.articles = articles;
             return new ModelAnswer("tres meses", List.of(ART_21));
@@ -37,7 +37,7 @@ class AskQuestionServiceTests {
 
     @Test
     void abstainWhenTheModelFindsNoSupportInTheCorpus() {
-        var service = new AskQuestionService(() -> CORPUS,
+        var service = new AskQuestionService(question -> CORPUS,
                 (question, articles) -> new ModelAnswer("Los articulos no permiten responder.", List.of()));
 
         assertThat(service.ask(new AskQuestionCommand("¿vacaciones?"))).isEqualTo(new AskQuestionResult.Abstained());
@@ -45,9 +45,31 @@ class AskQuestionServiceTests {
 
     @Test
     void doNotServeAnAnswerWhoseCitationIsNotInTheCorpus() {
-        var service = new AskQuestionService(() -> CORPUS,
+        var service = new AskQuestionService(question -> CORPUS,
                 (question, articles) -> new ModelAnswer("x", List.of(new ArticleRef("Ley 39/2015", "99"))));
 
         assertThat(service.ask(new AskQuestionCommand("¿plazo?"))).isInstanceOf(AskQuestionResult.Rejected.class);
+    }
+
+    @Test
+    void abstainWithoutAskingTheModelWhenNothingRelevantWasFound() {
+        var service = new AskQuestionService(question -> List.of(), (question, articles) -> {
+            throw new AssertionError("the model must not be called without articles");
+        });
+
+        assertThat(service.ask(new AskQuestionCommand("¿vacaciones?"))).isEqualTo(new AskQuestionResult.Abstained());
+    }
+
+    @Test
+    void askTheSourceForTheArticlesOfThisQuestion() {
+        var seen = new Object() { String question; };
+        var service = new AskQuestionService(question -> {
+            seen.question = question;
+            return CORPUS;
+        }, (question, articles) -> new ModelAnswer("x", List.of()));
+
+        service.ask(new AskQuestionCommand("¿plazo para recurrir?"));
+
+        assertThat(seen.question).isEqualTo("¿plazo para recurrir?");
     }
 }

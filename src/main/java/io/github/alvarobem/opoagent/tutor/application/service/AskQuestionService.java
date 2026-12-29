@@ -23,7 +23,10 @@ class AskQuestionService implements AskQuestionUseCase {
 
     @Override
     public AskQuestionResult ask(AskQuestionCommand command) {
-        List<Article> given = articles.loadAll();
+        List<Article> given = articles.findRelevant(command.question());
+        if (given.isEmpty()) {
+            return new AskQuestionResult.Abstained();
+        }
         ModelAnswer answer = generator.generate(command.question(), given);
         return toResult(answer.decide(given));
     }

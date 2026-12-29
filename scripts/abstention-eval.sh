@@ -19,7 +19,7 @@ else
   mkdir -p target
   # one question per stdin line; the chat ends at EOF. Logs off so stdout holds only the answers.
   grep -v '^#' "$QUESTIONS" | cut -f4 | ./mvnw -q spring-boot:run \
-    -Dspring-boot.run.arguments="--opo.chat.console.enabled=true --logging.level.root=OFF --spring.main.banner-mode=off" \
+    -Dspring-boot.run.arguments="--opo.chat.source=fixture --opo.chat.console.enabled=true --logging.level.root=OFF --spring.main.banner-mode=off" \
     > "$RAW"
   echo "raw output saved in $RAW"
 fi

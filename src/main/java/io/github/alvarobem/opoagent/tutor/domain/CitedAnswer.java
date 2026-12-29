@@ -14,13 +14,13 @@ public record CitedAnswer(String text, List<Citation> citations) {
 
     /**
      * Resolves what the model cited against the corpus. Call it only after {@link ModelAnswer#violation}
-     * found nothing.
+     * found nothing. An article given in several fragments is resolved from the first one.
      *
      * @throws IllegalArgumentException if a cited article is not in {@code givenArticles}
      */
     public static CitedAnswer from(ModelAnswer answer, List<Article> givenArticles) {
         Map<ArticleRef, Article> byRef = givenArticles.stream()
-                .collect(Collectors.toMap(Article::ref, Function.identity()));
+                .collect(Collectors.toMap(Article::ref, Function.identity(), (first, other) -> first));
         List<Citation> citations = answer.citedArticles().stream()
                 .distinct()
                 .map(ref -> Citation.of(requireProvided(byRef, ref)))
