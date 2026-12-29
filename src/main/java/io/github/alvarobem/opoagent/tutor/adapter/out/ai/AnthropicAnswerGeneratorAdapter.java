@@ -19,10 +19,10 @@ class AnthropicAnswerGeneratorAdapter implements AnswerGeneratorPort {
 
     private final ChatClient chatClient;
     private final CitedAnswerPrompt prompt;
+    private final BeanOutputConverter<CitedAnswerDto> converter;
 
     @Override
     public ModelAnswer generate(String question, List<Article> articles) {
-        var converter = new BeanOutputConverter<>(CitedAnswerDto.class);
         String format = converter.getFormat();
         String systemPrompt = prompt.system() + "\n\n" + "The output format is " + format + ".";
         ChatResponse  chatResponse = chatClient.prompt().system(systemPrompt)
