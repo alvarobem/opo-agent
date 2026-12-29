@@ -15,7 +15,7 @@ Shape of the phase: a thin cited chat over a few hand-loaded articles comes firs
 | 5 | P1-05 | Idempotent ingestion of one norm | plumbing | P1-04 | - | done |
 | 6 | P1-06 | The three initial norms, resumable | plumbing | P1-05 | - | done |
 | 7 | P1-07 | Fragments and full-text search feed the chat | RAG: chunking and retrieval | P1-02, P1-06 | - | done |
-| 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | todo |
+| 8 | P1-08 | Exact article reference lookup | plumbing | P1-06 | - | done |
 | 9 | P1-09 | Retrieval eval harness and baseline | Evals | P1-07, P1-08 | - | todo |
 | 10 | P1-10 | Spike: local ONNX embeddings | plumbing (spike) | P1-07 | Dependency approval | todo |
 | 11 | P1-11 | Vector search | RAG: embeddings | P1-09, P1-10 | - | todo |
@@ -156,7 +156,7 @@ Each story below follows the learning cycle of `AGENTS.md` only the first time i
 - **AI concept:** plumbing
 - **Who writes the key code:** AI
 - **Depends on:** P1-06
-- **Status:** todo
+- **Status:** done. Forms recognised (`ArticleReference.find`): `art.`/`art`/`artículo` + number with optional `bis`/`ter`/`quáter`...; the norm as `Ley N/YYYY`, `la N/YYYY` (a bare number is a law only after "la"), `Constitución (Española)`/`CE`, `LPAC`, `LRJSP`. Exactly one article and one norm, else it is not a reference and the question goes to full-text search (no guessing: "art. 122" alone, "artículos 21 y 22", two norms). Provisions ("disposición adicional...") and ordinals are not recognised yet. A well-formed reference to something the corpus lacks is `NotFound`: the chat abstains and does not search. Deviation: the exact query reads `fragment` (it already holds norm name, article and version dates), not `block`/`block_version`, so the rag module keeps not reading ingestion's tables. If several versions are in force, only the one that started last is returned. The aliases are fixed in the domain for the three initial norms; a new norm needs one added.
 
 ## P1-09: Retrieval eval harness and baseline
 
