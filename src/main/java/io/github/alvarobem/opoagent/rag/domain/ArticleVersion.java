@@ -57,7 +57,8 @@ public record ArticleVersion(
      * falls back to its id.
      */
     public String article() {
-        var title = blockTitle.strip();
+        // The BOE uses non-breaking spaces in the laws ("Artículo\u00a030"); the model answers with ordinary ones.
+        var title = blockTitle.replace('\u00a0', ' ').strip();
         if (title.regionMatches(true, 0, ARTICLE_PREFIX, 0, ARTICLE_PREFIX.length())) {
             title = title.substring(ARTICLE_PREFIX.length()).strip();
         }

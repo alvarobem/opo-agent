@@ -38,6 +38,18 @@ class ArticleVersionTests {
     }
 
     @Test
+    void aNonBreakingSpaceAfterArticuloIsStrippedLikeAnOrdinaryOne() {
+        // The BOE writes "Artículo 30" with U+00A0 in the laws; the model replies with an ordinary space.
+        assertThat(version("Ley 39/2015, de 1 de octubre.", "Art\u00edculo\u00a030").article()).isEqualTo("30");
+    }
+
+    @Test
+    void aProvisionTitleHasItsNonBreakingSpacesTurnedIntoOrdinaryOnes() {
+        assertThat(version("Ley 39/2015, de 1 de octubre.", "Disposici\u00f3n\u00a0adicional\u00a0primera").article())
+                .isEqualTo("Disposición adicional primera");
+    }
+
+    @Test
     void aProvisionKeepsItsWholeTitle() {
         assertThat(version("Ley 39/2015", "Disposición adicional segunda").article())
                 .isEqualTo("Disposición adicional segunda");
