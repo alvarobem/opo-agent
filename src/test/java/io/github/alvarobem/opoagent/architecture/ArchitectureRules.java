@@ -7,12 +7,15 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import com.tngtech.archunit.library.dependencies.SliceAssignment;
+import com.tngtech.archunit.library.dependencies.SliceIdentifier;
 
 import java.util.List;
 import java.util.Set;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 /** The dependency rules of AGENTS.md, for any root package. */
 final class ArchitectureRules {
@@ -33,7 +36,11 @@ final class ArchitectureRules {
                 drivingAdapterModulesHaveNoBusinessLogic(root),
                 inputPortsExposeNoDomainTypes(root),
                 drivingAdaptersDoNotUseDomainTypes(root),
-                sharedDependsOnNoModule(root));
+                sharedDependsOnNoModule(root),
+                modulesAreFreeOfCycles(root),
+                inboundAdaptersDoNotUseOutboundAdapters(root),
+                outboundAdaptersDoNotUseInboundAdapters(root),
+                drivingAdaptersImportNoInfrastructureExceptions(root));
     }
 
     private static ArchRule domainDependsOnlyOnTheJdkAndDomain(String root) {
@@ -112,10 +119,52 @@ final class ArchitectureRules {
                 .allowEmptyShould(true);
     }
 
+    /** Driving and driven adapters of a module share nothing directly: they meet in application or domain. */
+    private static ArchRule inboundAdaptersDoNotUseOutboundAdapters(String root) {
+        return noClasses().that(describe("are driving adapters", type -> isInModuleSubPackage(type, root, "adapter.in")))
+                .should().dependOnClassesThat(describe("are driven adapters",
+                        type -> isInModuleSubPackage(type, root, "adapter.out")))
+                .allowEmptyShould(true);
+    }
+
+    private static ArchRule outboundAdaptersDoNotUseInboundAdapters(String root) {
+        return noClasses().that(describe("are driven adapters", type -> isInModuleSubPackage(type, root, "adapter.out")))
+                .should().dependOnClassesThat(describe("are driving adapters",
+                        type -> isInModuleSubPackage(type, root, "adapter.in")))
+                .allowEmptyShould(true);
+    }
+
+    /** Errors cross layers translated: a driving adapter handles application exceptions, never JDBC ones. */
+    private static ArchRule drivingAdaptersImportNoInfrastructureExceptions(String root) {
+        return noClasses().that(describe("are driving adapters", type -> isInModuleSubPackage(type, root, "adapter.in")))
+                .should().dependOnClassesThat().resideInAnyPackage("org.springframework.dao..", "java.sql..", "javax.sql..")
+                .allowEmptyShould(true);
+    }
+
     private static ArchRule sharedDependsOnNoModule(String root) {
         return classes().that().resideInAPackage(root + ".shared..")
                 .should().onlyDependOnClassesThat(describe("belong to the JDK or shared",
                         target -> isJdk(target) || isUnder(target, root + ".shared")))
+                .allowEmptyShould(true);
+    }
+
+    /** Each module is a slice; config and shared are not modules, so they never take part in a cycle. */
+    private static ArchRule modulesAreFreeOfCycles(String root) {
+        return slices().assignedFrom(new SliceAssignment() {
+                    @Override
+                    public SliceIdentifier getIdentifierOf(JavaClass type) {
+                        String module = module(type, root);
+                        return module.isEmpty() || module.equals("shared")
+                                ? SliceIdentifier.ignore()
+                                : SliceIdentifier.of(module);
+                    }
+
+                    @Override
+                    public String getDescription() {
+                        return "modules below " + root;
+                    }
+                })
+                .should().beFreeOfCycles()
                 .allowEmptyShould(true);
     }
 

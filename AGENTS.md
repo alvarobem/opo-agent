@@ -51,35 +51,8 @@ Only the first instance of a concept follows this cycle; implement repeats direc
 
 ## Agent practices (CCAR-F)
 
-The developer is preparing the Claude Certified Architect – Foundations exam (guide v1.1, November 2026). Apply these to every AI design and review. When a design breaks one, say so and cite the task number. In learning mode, name the task each concept maps to.
-
-**Loops and orchestration**
-- Control the loop by the finish reason (tool call vs end of turn), never by parsing text. Iteration caps are a safety net, not the stop condition (1.1).
-- Rules that must always hold are enforced in code, not in prompts (1.4, 1.5).
-- Pass subagents their context explicitly (1.3).
-
-**Tools and MCP**
-- Each tool description states purpose, inputs, outputs, edge cases and when to use a similar tool instead (2.1).
-- Errors are structured: MCP `isError`, `errorCategory`, `isRetryable`. A failed access is not an empty result (2.2, 5.3).
-- Each agent gets only the tools its role needs, about 4-5 (2.3).
-- Expose catalogs (norms, topics) as MCP resources. Secrets come from environment variables (2.4).
-
-**Prompts and structured output**
-- Explicit criteria, not "be careful". Use 2-4 few-shot examples for ambiguous cases (4.1, 4.2).
-- Structured output through a JSON schema. Fields the source may lack are nullable. A valid schema does not mean a correct answer: validate semantics in code (4.3).
-- Retry with the specific validation error. Do not retry when the information is not in the source (4.4).
-- Batch only latency-tolerant work (4.5).
-- The reviewer is an independent instance without the generator's reasoning (4.6).
-
-**Context and reliability**
-- Keep exact facts (dates, deadlines, article numbers) out of summarized history. Trim tool output to the relevant fields (5.1).
-- Escalate or ask on explicit criteria, not on model self-confidence (5.2).
-- Check accuracy by segment (norm, topic, question type), not only in aggregate (5.5).
-- Every claim keeps its source and date through every step (5.6).
-
-**Developing this repo with Claude Code** (3.1-3.6): path-specific conventions in `.claude/rules/`, shared MCP servers in `.mcp.json`, plan mode for multi-file or architectural changes.
-
-The exam targets the Claude API and Agent SDK; this app uses Spring AI with a configurable provider. Before relying on a feature (`tool_choice`, strict schemas, batches), check that Spring AI and the provider support it, and tell the developer how Claude does it when it differs.
+The developer is preparing the Claude Certified Architect – Foundations exam. Read `docs/ccar-practices.md` before any AI design or review and apply it. When a design breaks one practice, say so and cite the task number. In learning mode, name the task each concept maps to.
+Before relying on a feature (`tool_choice`, strict schemas, batches), check that Spring AI and the provider support it, and tell the developer how Claude does it when it differs.
 
 ## Stack
 
@@ -121,7 +94,7 @@ Modular monolith, hexagonal inside each module. Top-level packages name the busi
 Dependency rules, enforced by ArchUnit tests:
 
 - `adapter → application → domain`. Never the reverse.
-- `domain` imports only the JDK. No Spring, Spring AI, JPA/JDBC or Jackson.
+- `domain` imports only the JDK and `shared`. No Spring, Spring AI, JPA/JDBC or Jackson.
 - `application` depends on `domain` and its own ports. No `ChatClient`, `VectorStore` or SQL. Spring is limited to `@Service` and `@Transactional`.
 - Spring AI types live only in `adapter` packages and configuration.
 - A module reaches another only through its `port/in` (with its `command`, `query` and `result` models) or published domain events. No shared tables or repositories.
@@ -131,9 +104,17 @@ Design rules:
 
 - Only what needs to decide is an agent (generator, verifier, tutor; planner in v2). Everything else is plain code.
 - Input ports take `Command`/`Query` and return `Result` models of the application (`application/command`, `application/query`, `application/result`). Never domain types in an input port. The application service builds the `Result` from the domain and decides what leaves; a `Result` holds no domain object. A use case with nothing to return uses `void`.
+- Commands and queries carry the caller's intent. Tuning values (batch size, maximum characters, top-k from configuration) are never a Command: inject them into the service, which validates them in its constructor. A use case with no caller intent takes no argument.
+- A record that wraps a single primitive is allowed only if it validates or normalizes, has behavior, is a variant of a sealed type, or is the input or output of an input port. Do not wrap every String in its own type; give a type to values that travel together and have rules (for example norm + article).
+- `Result`, `Command` and `Query` models are the published language of a module: other modules and driving adapters may use them. A driving adapter maps a `Result` to its own response model only when its wire format differs (for example the slim view a tool returns to the model); otherwise it uses the `Result` as is.
 - Every adapter owns its models and keeps them out of the domain: driving adapters map `Result` to their own response model (`dto/`), persistence maps rows or entities (`entity/`) to and from the domain, and clients of external APIs (BOE, LLM) read the payload into a `dto/` first and convert it to the domain at one point (`toDomain()`). Adapter models live in a `dto/` or `entity/` subpackage, never beside the logic. Driving adapters never import domain types (enforced by ArchUnit); output ports may speak domain types.
 - An external API is an `@HttpExchange` interface in `adapter/out/<system>/` that returns raw bodies or DTOs. A separate adapter class implements the output port: it translates HTTP failures into structured errors (check the status before parsing) and maps DTOs to the domain. Example: `BoeApi` and `BoeLegislationAdapter`.
 - Persistence: the output port for an aggregate receives and returns domain types; the adapter has its own `entity/` (or row) model and a mapper in the adapter. No persistence annotation in the domain. Rebuilding an aggregate from storage goes through its constructor or factory so invariants hold. Read-only queries may return their own projection models instead of loading aggregates.
+- Errors cross layers translated. An output adapter turns infrastructure exceptions (JDBC, HTTP, provider SDK) into an application exception: declared in `port/in` when another module must handle it (`CorpusUnavailableException`), in `port/out` when only this module does (precedent: `BoeAccessException`). No driving adapter imports an infrastructure exception type.
+- Adapters hold no business rule. Ordering, deduplication, assembling or deciding what counts as consulted or given is domain behavior, not a helper in an adapter. An adapter only maps types and calls ports.
+- `adapter/in` and `adapter/out` of a module never depend on each other. State shared between them (for example what a tool returned during one request) goes through a typed collaborator owned by `application` or `domain`, never an untyped map plus a cast.
+- Model tools: an `@Tool` class is an inbound adapter even though the LLM calls it from inside an outbound adapter's loop. It only translates the call into an input port call and the result into a response; it decides nothing.
+- Module context map: `ingestion` → `rag` → `tutor` (upstream to downstream). A downstream module reads an upstream one through an anti-corruption adapter in `adapter/out/<upstream>` that calls the upstream `port/in`. The same concept may have its own type in each module; do not share domain types to avoid it. Inside one module, do not duplicate a concept under two types.
 - LLM output is untrusted input: map structured output to an adapter DTO, convert to domain, validate in the domain.
 - Deterministic checks (literal citation, 4 distinct options, exactly 1 correct) are domain code, never prompts.
 - Rich domain model (DDD): behavior lives on the domain types that own the data, not in stateless `*Checker`, `*Validator` or `*Helper` classes with static methods. A value validates what it can know about itself in its constructor. A rule that needs context (for example the articles the model was given) is a method on that type taking the context as an argument (`modelAnswer.decide(givenArticles)`). Untrusted types (LLM output) and validated types are different types: only the validated one reaches the user.
@@ -141,14 +122,14 @@ Design rules:
 - Hybrid search fusion (Reciprocal Rank Fusion) is implemented here. A direct article reference is an exact query, no embeddings.
 - Inject `Clock`. No `LocalDate.now()` in domain or application.
 - Prompts are versioned files in `src/main/resources/prompts/`. Persist model and prompt version with each generated question.
-- Create a port only for a real boundary (I/O, LLM, clock, another module). No interface-per-class.
+- Create an output port only for a real boundary (I/O, LLM, clock, another module), one per external dependency and purpose, not per operation or per table. Domain classes get no interface. One input port per use case is expected and is not interface-per-class.
 - Spring owns the object graph. Every collaborator (an object with behavior or dependencies: services, domain services such as `ReciprocalRankFusion`, adapters, parsers, clients, throttles, mappers with logic) is a singleton bean, injected by constructor. Never `new` a collaborator in production code, in any layer. Declare it with `@Service`/`@Component` where Spring annotations are allowed (`application`, `adapter`), or with `@Bean` in a `@Configuration` class under `config/` (parameters read from properties with `@Value`) when it cannot be annotated: `domain` imports only the JDK, and third-party classes. The only `new` allowed in production code are inside those `@Bean` methods and for data: entities, value objects, records, DTOs and results. A collaborator that holds mutable per-use state is not a singleton: inject a factory or make it a `prototype` bean, and say why. Tests build collaborators by hand, without a Spring context.
 
 ## Java
 
 - Records for values and DTOs, sealed interfaces for closed sets, pattern-matching `switch`.
 - Virtual threads for blocking I/O. No reactive stack unless an API forces it.
-- Constructor injection only. Constructors are generated with Lombok `@RequiredArgsConstructor` in `application` and `adapter` classes; never in `domain` (records and compact constructors enforce the invariants). Put `@Value` on the field (`lombok.config` copies it to the constructor).
+- Constructor injection only. Constructors are generated with Lombok `@RequiredArgsConstructor` in `application` and `adapter` classes; never in `domain` (records and compact constructors enforce the invariants). In `adapter` classes put `@Value` on the field (`lombok.config` copies it to the constructor). `application` allows no `@Value`: a service that needs a configured value takes a small settings record that a `@Bean` in `config/` builds from the property.
 - No preview features without asking.
 
 ## Naming and language

@@ -29,7 +29,7 @@ class LookupArticleService implements LookupArticleUseCase {
         if (reference.isEmpty()) {
             return new LookupArticleResult.NoReference();
         }
-        List<RetrievedFragment> found = lookup.find(reference.get(), LocalDate.now(clock));
+        List<RetrievedFragment> found = lookup.find(reference.get().id(), LocalDate.now(clock));
         if (found.isEmpty()) {
             return new LookupArticleResult.NotFound();
         }

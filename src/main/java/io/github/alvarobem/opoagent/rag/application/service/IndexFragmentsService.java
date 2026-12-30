@@ -1,6 +1,5 @@
 package io.github.alvarobem.opoagent.rag.application.service;
 
-import io.github.alvarobem.opoagent.rag.application.command.IndexFragmentsCommand;
 import io.github.alvarobem.opoagent.rag.application.port.in.IndexFragmentsUseCase;
 import io.github.alvarobem.opoagent.rag.application.port.out.CorpusSourcePort;
 import io.github.alvarobem.opoagent.rag.application.port.out.FragmentStorePort;
@@ -19,12 +18,14 @@ class IndexFragmentsService implements IndexFragmentsUseCase {
     private final CorpusSourcePort corpus;
     private final FragmentStorePort store;
 
+    private final IndexFragmentsSettings settings;
+
     @Override
-    public IndexFragmentsResult index(IndexFragmentsCommand command) {
+    public IndexFragmentsResult index() {
         int versions = 0;
         int fragments = 0;
         for (var version : corpus.findAllVersions()) {
-            var split = version.fragments(command.maxChars());
+            var split = version.fragments(settings.maxChars());
             store.replaceFragments(version, split);
             versions++;
             fragments += split.size();

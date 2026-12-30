@@ -4,6 +4,7 @@ import io.github.alvarobem.opoagent.tutor.application.command.AskQuestionCommand
 import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import io.github.alvarobem.opoagent.tutor.domain.Article;
 import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
+import io.github.alvarobem.opoagent.tutor.domain.ArticleSource;
 import io.github.alvarobem.opoagent.tutor.domain.ModelAnswer;
 import io.github.alvarobem.opoagent.tutor.domain.ResearchedAnswer;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +31,7 @@ class AbstentionScenariosTests {
     private static final ArticleRef L40_5 = new ArticleRef("Ley 40/2015", "5");
 
     private static final List<Article> CORPUS = Stream.of(CE_14, CE_23, L39_21, L39_30, L40_5)
-            .map(ref -> new Article(ref, LocalDate.of(2023, 1, 1), "BOE-TEST", "text of " + ref.article()))
+            .map(ref -> new Article(new ArticleSource(ref, LocalDate.of(2023, 1, 1), "BOE-TEST"), "text of " + ref.article()))
             .toList();
 
     private static final AskQuestionResult ABSTAINED = new AskQuestionResult.Abstained();

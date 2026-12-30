@@ -19,7 +19,7 @@ class JdbcFragmentStoreAdapter implements FragmentStorePort {
 
     @Override
     public void replaceFragments(ArticleVersion version, List<Fragment> fragments) {
-        transaction.executeWithoutResult(status -> {
+        CorpusAccess.unavailableOnFailure(() -> transaction.executeWithoutResult(status -> {
             jdbc.sql("""
                             DELETE FROM fragment
                             WHERE norm_boe_id = :normId AND block_id = :blockId
@@ -31,7 +31,7 @@ class JdbcFragmentStoreAdapter implements FragmentStorePort {
                     .param("contentHash", version.contentHash())
                     .update();
             fragments.forEach(fragment -> insert(version, fragment));
-        });
+        }));
     }
 
     private void insert(ArticleVersion version, Fragment fragment) {

@@ -1,7 +1,7 @@
 package io.github.alvarobem.opoagent.rag.adapter.out.persistence;
 
 import io.github.alvarobem.opoagent.rag.application.port.out.ArticleLookupPort;
-import io.github.alvarobem.opoagent.rag.domain.ArticleReference;
+import io.github.alvarobem.opoagent.rag.domain.ArticleId;
 import io.github.alvarobem.opoagent.rag.domain.RetrievedFragment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,8 +25,8 @@ class JdbcArticleLookupAdapter implements ArticleLookupPort {
     private final JdbcClient jdbc;
 
     @Override
-    public List<RetrievedFragment> find(ArticleReference reference, LocalDate onDate) {
-        return jdbc.sql("""
+    public List<RetrievedFragment> find(ArticleId id, LocalDate onDate) {
+        return CorpusAccess.unavailableOnFailure(() -> jdbc.sql("""
                         SELECT f.norm_name, f.article, f.in_force_from, f.amending_norm_id, f.text, f.position
                         FROM fragment f
                         WHERE (f.norm_boe_id, f.block_id, f.publication_date, f.content_hash) = (
@@ -42,12 +42,12 @@ class JdbcArticleLookupAdapter implements ArticleLookupPort {
                             LIMIT 1)
                         ORDER BY f.position
                         """)
-                .param("norm", reference.norm())
-                .param("article", reference.article())
+                .param("norm", id.norm())
+                .param("article", id.article())
                 .param("onDate", onDate)
                 .query((rs, i) -> new RetrievedFragment(rs.getString("norm_name"), rs.getString("article"),
                         rs.getObject("in_force_from", LocalDate.class), rs.getString("amending_norm_id"),
                         rs.getString("text"), rs.getInt("position"), 0))
-                .list();
+                .list());
     }
 }

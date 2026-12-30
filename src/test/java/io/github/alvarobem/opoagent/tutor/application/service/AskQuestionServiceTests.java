@@ -4,6 +4,7 @@ import io.github.alvarobem.opoagent.tutor.application.command.AskQuestionCommand
 import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import io.github.alvarobem.opoagent.tutor.domain.Article;
 import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
+import io.github.alvarobem.opoagent.tutor.domain.ArticleSource;
 import io.github.alvarobem.opoagent.tutor.domain.ModelAnswer;
 import io.github.alvarobem.opoagent.tutor.domain.ResearchedAnswer;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ class AskQuestionServiceTests {
 
     private static final ArticleRef ART_21 = new ArticleRef("Ley 39/2015", "21");
     private static final List<Article> CONSULTED =
-            List.of(new Article(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565", "text"));
+            List.of(new Article(new ArticleSource(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565"), "text"));
 
     @Test
     void serveTheAnswerWhenItCitesAnArticleTheToolsReturned() {

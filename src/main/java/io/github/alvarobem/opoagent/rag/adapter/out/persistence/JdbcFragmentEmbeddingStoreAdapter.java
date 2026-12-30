@@ -21,18 +21,20 @@ class JdbcFragmentEmbeddingStoreAdapter implements FragmentEmbeddingStorePort {
 
     @Override
     public List<FragmentToEmbed> findWithoutEmbedding(int limit) {
-        return jdbc.sql("SELECT id, text FROM fragment WHERE embedding IS NULL ORDER BY id LIMIT :limit")
-                .param("limit", limit)
-                .query((rs, i) -> new FragmentToEmbed(rs.getLong("id"), rs.getString("text")))
-                .list();
+        return CorpusAccess.unavailableOnFailure(() ->
+                jdbc.sql("SELECT id, text FROM fragment WHERE embedding IS NULL ORDER BY id LIMIT :limit")
+                        .param("limit", limit)
+                        .query((rs, i) -> new FragmentToEmbed(rs.getLong("id"), rs.getString("text")))
+                        .list());
     }
 
     @Override
     public void saveEmbeddings(Map<Long, Embedding> embeddingByFragmentId) {
-        transaction.executeWithoutResult(status -> embeddingByFragmentId.forEach((id, embedding) ->
-                jdbc.sql("UPDATE fragment SET embedding = CAST(:embedding AS vector) WHERE id = :id")
-                        .param("embedding", PgVector.literal(embedding))
-                        .param("id", id)
-                        .update()));
+        CorpusAccess.unavailableOnFailure(() -> transaction.executeWithoutResult(status ->
+                embeddingByFragmentId.forEach((id, embedding) ->
+                        jdbc.sql("UPDATE fragment SET embedding = CAST(:embedding AS vector) WHERE id = :id")
+                                .param("embedding", PgVector.literal(embedding))
+                                .param("id", id)
+                                .update())));
     }
 }

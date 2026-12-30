@@ -1,6 +1,5 @@
 package io.github.alvarobem.opoagent.rag.application.service;
 
-import io.github.alvarobem.opoagent.rag.application.command.EmbedFragmentsCommand;
 import io.github.alvarobem.opoagent.rag.application.port.in.EmbedFragmentsUseCase;
 import io.github.alvarobem.opoagent.rag.application.port.out.EmbeddingPort;
 import io.github.alvarobem.opoagent.rag.application.port.out.FragmentEmbeddingStorePort;
@@ -24,11 +23,13 @@ class EmbedFragmentsService implements EmbedFragmentsUseCase {
     private final FragmentEmbeddingStorePort store;
     private final EmbeddingPort embedder;
 
+    private final EmbedFragmentsSettings settings;
+
     @Override
-    public EmbedFragmentsResult embed(EmbedFragmentsCommand command) {
+    public EmbedFragmentsResult embed() {
         int embedded = 0;
-        for (var batch = store.findWithoutEmbedding(command.batchSize()); !batch.isEmpty();
-             batch = store.findWithoutEmbedding(command.batchSize())) {
+        for (var batch = store.findWithoutEmbedding(settings.batchSize()); !batch.isEmpty();
+             batch = store.findWithoutEmbedding(settings.batchSize())) {
             store.saveEmbeddings(embedBatch(batch));
             embedded += batch.size();
         }
