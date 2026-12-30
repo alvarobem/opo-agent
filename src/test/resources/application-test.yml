@@ -8,6 +8,3 @@ opo:
   chat:
     console:
       enabled: false
-  smoke:
-    hello:
-      enabled: false

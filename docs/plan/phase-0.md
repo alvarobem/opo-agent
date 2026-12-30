@@ -68,7 +68,7 @@ P0-04 does not depend on any open decision: do it while Q4 or Q5 is pending.
 - **AI concept:** anatomy of a model call, with finish reason as the basis of loop control: CCAR-F 1.1
 - **Who writes the key code:** developer (the model call and reading its metadata); AI does wiring and the failing test
 - **Depends on:** P0-01, P0-02
-- **Status:** done. Q5 decided: a startup smoke call logs the reply (`opo.smoke.hola.enabled=true`). Verified on 2026-12-23 against `claude-haiku-5-5`: `END_TURN` and `MAX_TOKENS` (with `max-tokens=5`) map to known reasons; `TOOL_USE` and `REFUSAL` are not yet observed. To switch provider: replace the `spring-ai-starter-model-anthropic` dependency with the provider's starter and set its `spring.ai.<provider>.*` properties; the port and the use case do not change, only the adapter's finish reason mapping may need new values.
+- **Status:** done. Q5 decided: a startup smoke call logs the reply (`opo.smoke.hola.enabled=true`). Verified on 2026-12-23 against `claude-haiku-5-5`: `END_TURN` and `MAX_TOKENS` (with `max-tokens=5`) map to known reasons; `TOOL_USE` and `REFUSAL` are not yet observed. To switch provider: replace the `spring-ai-starter-model-anthropic` dependency with the provider's starter and set its `spring.ai.<provider>.*` properties; the port and the use case do not change, only the adapter's finish reason mapping may need new values. The smoke runner, its use case and the model-call port were removed in the architecture cleanup (2026-12-30); the chat console replaces them.
 
 ## P0-04: PostgreSQL with pgvector in Compose
 

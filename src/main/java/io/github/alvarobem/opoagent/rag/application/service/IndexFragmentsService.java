@@ -4,7 +4,6 @@ import io.github.alvarobem.opoagent.rag.application.port.in.IndexFragmentsUseCas
 import io.github.alvarobem.opoagent.rag.application.port.out.CorpusSourcePort;
 import io.github.alvarobem.opoagent.rag.application.port.out.FragmentStorePort;
 import io.github.alvarobem.opoagent.rag.application.result.IndexFragmentsResult;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
