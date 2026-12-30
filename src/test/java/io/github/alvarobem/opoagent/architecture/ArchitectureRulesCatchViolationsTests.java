@@ -28,4 +28,19 @@ class ArchitectureRulesCatchViolationsTests {
                 .anyMatch(detail -> detail.contains("ExposesDomainUseCase") && detail.contains("LeakyDomain"))
                 .anyMatch(detail -> detail.contains("ControllerUsingDomain") && detail.contains("LeakyDomain"));
     }
+
+    @Test
+    void reportsCyclesBetweenModules() {
+        // Under this root the fixture packages adapter and domain depend on each other
+        // (LeakyDomain -> SomeAdapter, ControllerUsingDomain -> LeakyDomain).
+        var root = FIXTURES + ".questions";
+        var classes = new ClassFileImporter().importPackages(root);
+
+        var violations = ArchitectureRules.forRoot(root).stream()
+                .map((ArchRule rule) -> rule.evaluate(classes))
+                .flatMap(result -> result.getFailureReport().getDetails().stream())
+                .toList();
+
+        assertThat(violations).anyMatch(detail -> detail.contains("Cycle detected"));
+    }
 }

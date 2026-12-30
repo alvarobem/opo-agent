@@ -7,12 +7,15 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import com.tngtech.archunit.library.dependencies.SliceAssignment;
+import com.tngtech.archunit.library.dependencies.SliceIdentifier;
 
 import java.util.List;
 import java.util.Set;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 /** The dependency rules of AGENTS.md, for any root package. */
 final class ArchitectureRules {
@@ -33,7 +36,8 @@ final class ArchitectureRules {
                 drivingAdapterModulesHaveNoBusinessLogic(root),
                 inputPortsExposeNoDomainTypes(root),
                 drivingAdaptersDoNotUseDomainTypes(root),
-                sharedDependsOnNoModule(root));
+                sharedDependsOnNoModule(root),
+                modulesAreFreeOfCycles(root));
     }
 
     private static ArchRule domainDependsOnlyOnTheJdkAndDomain(String root) {
@@ -116,6 +120,26 @@ final class ArchitectureRules {
         return classes().that().resideInAPackage(root + ".shared..")
                 .should().onlyDependOnClassesThat(describe("belong to the JDK or shared",
                         target -> isJdk(target) || isUnder(target, root + ".shared")))
+                .allowEmptyShould(true);
+    }
+
+    /** Each module is a slice; config and shared are not modules, so they never take part in a cycle. */
+    private static ArchRule modulesAreFreeOfCycles(String root) {
+        return slices().assignedFrom(new SliceAssignment() {
+                    @Override
+                    public SliceIdentifier getIdentifierOf(JavaClass type) {
+                        String module = module(type, root);
+                        return module.isEmpty() || module.equals("shared")
+                                ? SliceIdentifier.ignore()
+                                : SliceIdentifier.of(module);
+                    }
+
+                    @Override
+                    public String getDescription() {
+                        return "modules below " + root;
+                    }
+                })
+                .should().beFreeOfCycles()
                 .allowEmptyShould(true);
     }
 
