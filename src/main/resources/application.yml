@@ -45,6 +45,3 @@ opo:
     max-tool-iterations: 6
     console:
       enabled: false
-  smoke:
-    hello:
-      enabled: false

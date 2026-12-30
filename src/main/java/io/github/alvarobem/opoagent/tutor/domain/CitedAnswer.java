@@ -6,7 +6,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** An answer that passed the checks: every citation is one of the articles the model was given. */
-public record CitedAnswer(String text, List<Citation> citations) {
+public record CitedAnswer(String text, List<ArticleSource> citations) {
 
     public CitedAnswer {
         citations = List.copyOf(citations);
@@ -21,9 +21,9 @@ public record CitedAnswer(String text, List<Citation> citations) {
     public static CitedAnswer from(ModelAnswer answer, List<Article> givenArticles) {
         Map<ArticleRef, Article> byRef = givenArticles.stream()
                 .collect(Collectors.toMap(Article::ref, Function.identity(), (first, other) -> first));
-        List<Citation> citations = answer.citedArticles().stream()
+        List<ArticleSource> citations = answer.citedArticles().stream()
                 .distinct()
-                .map(ref -> Citation.of(requireProvided(byRef, ref)))
+                .map(ref -> requireProvided(byRef, ref).source())
                 .toList();
         return new CitedAnswer(answer.text(), citations);
     }

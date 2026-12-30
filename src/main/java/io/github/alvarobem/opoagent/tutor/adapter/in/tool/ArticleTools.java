@@ -1,20 +1,20 @@
 package io.github.alvarobem.opoagent.tutor.adapter.in.tool;
 
+import io.github.alvarobem.opoagent.rag.application.port.in.CorpusUnavailableException;
 import io.github.alvarobem.opoagent.rag.application.port.in.LookupArticleUseCase;
 import io.github.alvarobem.opoagent.rag.application.port.in.SearchFragmentsUseCase;
 import io.github.alvarobem.opoagent.rag.application.query.LookupArticleQuery;
 import io.github.alvarobem.opoagent.rag.application.query.SearchFragmentsQuery;
 import io.github.alvarobem.opoagent.rag.application.result.LookupArticleResult;
 import io.github.alvarobem.opoagent.rag.application.result.SearchFragmentsResult.Hit;
+import io.github.alvarobem.opoagent.tutor.application.research.ConsultedFragments;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -22,15 +22,12 @@ import java.util.List;
  * call and the result into a {@link ToolResponse}; they decide nothing. Only what is in force today is looked up
  * (invariant 5), so there is no date argument.
  *
- * <p>Every fragment returned is also added to the list held in the {@link ToolContext} under {@link #CONSULTED}:
- * that is how the caller knows which articles the model was given and can check its citations against them.
+ * <p>Every fragment returned is also added to the {@link ConsultedFragments} of the request, which the tool context
+ * carries: that is how the caller knows which articles the model was given and can check its citations against them.
  */
 @Component
 @RequiredArgsConstructor
 public class ArticleTools {
-
-    /** Key of the {@code List<Hit>} in the tool context that collects what the tools returned in one request. */
-    public static final String CONSULTED = "consultedFragments";
 
     private final SearchFragmentsUseCase search;
     private final LookupArticleUseCase lookup;
@@ -92,16 +89,11 @@ public class ArticleTools {
     }
 
     private static ToolResponse respond(String query, List<Hit> hits, ToolContext context) {
-        consulted(context).addAll(hits);
+        ConsultedFragments.from(context.getContext()).add(hits);
         return new ToolResponse.Results(query, hits.stream()
                 .map(hit -> new ToolResponse.Fragment(hit.norm(), hit.article(), hit.versionDate().toString(),
                         hit.text()))
                 .toList());
-    }
-
-    @SuppressWarnings("unchecked")
-    private static List<Hit> consulted(ToolContext context) {
-        return (List<Hit>) context.getContext().get(CONSULTED);
     }
 
     /** Failures become a structured error; the message is ours, never the exception's text. */
@@ -110,7 +102,7 @@ public class ArticleTools {
             return call.get();
         } catch (IllegalArgumentException e) {
             return ToolError.of(ErrorCategory.MALFORMED_INPUT, "The arguments of the call are not valid.");
-        } catch (DataAccessException e) {
+        } catch (CorpusUnavailableException e) {
             return ToolError.of(ErrorCategory.UNAVAILABLE, "The article store did not answer.");
         } catch (RuntimeException e) {
             return ToolError.of(ErrorCategory.INTERNAL_ERROR, "The tool failed unexpectedly.");

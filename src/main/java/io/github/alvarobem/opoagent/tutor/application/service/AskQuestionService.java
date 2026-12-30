@@ -5,7 +5,7 @@ import io.github.alvarobem.opoagent.tutor.application.port.in.AskQuestionUseCase
 import io.github.alvarobem.opoagent.tutor.application.port.out.AnswerResearcherPort;
 import io.github.alvarobem.opoagent.tutor.application.result.AskQuestionResult;
 import io.github.alvarobem.opoagent.tutor.domain.AnswerOutcome;
-import io.github.alvarobem.opoagent.tutor.domain.Citation;
+import io.github.alvarobem.opoagent.tutor.domain.ArticleSource;
 import io.github.alvarobem.opoagent.tutor.domain.ResearchedAnswer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,7 @@ class AskQuestionService implements AskQuestionUseCase {
         };
     }
 
-    private static AskQuestionResult.Source toSource(Citation citation) {
+    private static AskQuestionResult.Source toSource(ArticleSource citation) {
         return new AskQuestionResult.Source(citation.ref().norm(), citation.ref().article(),
                 citation.versionDate(), citation.boeId());
     }

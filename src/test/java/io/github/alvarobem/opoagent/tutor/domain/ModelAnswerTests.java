@@ -11,7 +11,7 @@ class ModelAnswerTests {
 
     private static final ArticleRef ART_21 = new ArticleRef("Ley 39/2015", "21");
     private static final List<Article> GIVEN = List.of(
-            new Article(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565", "text 21"));
+            new Article(new ArticleSource(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565"), "text 21"));
 
     @Test
     void decideServesAnAnswerThatCitesOnlyProvidedArticles() {

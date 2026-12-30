@@ -1,10 +1,8 @@
 package io.github.alvarobem.opoagent.tutor.adapter.out.ai;
 
-import io.github.alvarobem.opoagent.rag.application.result.SearchFragmentsResult.Hit;
-import io.github.alvarobem.opoagent.tutor.adapter.in.tool.ArticleTools;
 import io.github.alvarobem.opoagent.tutor.adapter.out.ai.dto.CitedAnswerDto;
-import io.github.alvarobem.opoagent.tutor.adapter.out.rag.FragmentsAssembler;
 import io.github.alvarobem.opoagent.tutor.application.port.out.AnswerResearcherPort;
+import io.github.alvarobem.opoagent.tutor.application.research.ConsultedFragments;
 import io.github.alvarobem.opoagent.tutor.domain.FinishReason;
 import io.github.alvarobem.opoagent.tutor.domain.ResearchedAnswer;
 import lombok.RequiredArgsConstructor;
@@ -20,13 +18,10 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.model.tool.ToolCallingManager;
-import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Runs the model with its two search tools and drives the loop by hand, so that each turn is visible: the model is
@@ -41,8 +36,7 @@ class AnthropicAnswerResearcherAdapter implements AnswerResearcherPort {
 
     private final ChatClient chatClient;
     private final ToolCallingManager toolCallingManager;
-    private final ArticleTools articleTools;
-    private final FragmentsAssembler assembler;
+    private final ResearchTools tools;
     private final CitedAnswerPrompt prompt;
     private final BeanOutputConverter<CitedAnswerDto> converter;
 
@@ -52,10 +46,11 @@ class AnthropicAnswerResearcherAdapter implements AnswerResearcherPort {
     @Override
     public ResearchedAnswer research(String question) {
         // Per-request state: what the tools return is collected here, outside the singleton tools.
-        List<Hit> consulted = new ArrayList<>();
+        // A fresh collector per request, not a singleton: it holds what this run's tools returned.
+        ConsultedFragments consulted = new ConsultedFragments();
         ToolCallingChatOptions options = ToolCallingChatOptions.builder()
-                .toolCallbacks(ToolCallbacks.from(articleTools))
-                .toolContext(Map.of(ArticleTools.CONSULTED, consulted))
+                .toolCallbacks(tools.callbacks())
+                .toolContext(consulted.toContext())
                 .build();
         List<Message> history = List.of(
                 new SystemMessage(prompt.system() + "\n\nThe output format is " + converter.getFormat() + "."),
@@ -71,7 +66,7 @@ class AnthropicAnswerResearcherAdapter implements AnswerResearcherPort {
             switch (reason.loopDecision()) {
                 case FINISH -> {
                     var answer = converter.convert(response.getResult().getOutput().getText()).toDomain();
-                    return new ResearchedAnswer(answer, assembler.assemble(consulted));
+                    return new ResearchedAnswer(answer, consulted.articles());
                 }
                 case RUN_TOOLS -> history = toolCallingManager.executeToolCalls(current, response)
                         .conversationHistory();
