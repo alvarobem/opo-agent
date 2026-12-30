@@ -37,7 +37,10 @@ final class ArchitectureRules {
                 inputPortsExposeNoDomainTypes(root),
                 drivingAdaptersDoNotUseDomainTypes(root),
                 sharedDependsOnNoModule(root),
-                modulesAreFreeOfCycles(root));
+                modulesAreFreeOfCycles(root),
+                inboundAdaptersDoNotUseOutboundAdapters(root),
+                outboundAdaptersDoNotUseInboundAdapters(root),
+                drivingAdaptersImportNoInfrastructureExceptions(root));
     }
 
     private static ArchRule domainDependsOnlyOnTheJdkAndDomain(String root) {
@@ -113,6 +116,28 @@ final class ArchitectureRules {
     private static ArchRule drivingAdaptersDoNotUseDomainTypes(String root) {
         return noClasses().that(describe("are driving adapters", type -> isInModuleSubPackage(type, root, "adapter.in")))
                 .should().dependOnClassesThat(describe("belong to a domain layer", type -> isAnyDomain(type, root)))
+                .allowEmptyShould(true);
+    }
+
+    /** Driving and driven adapters of a module share nothing directly: they meet in application or domain. */
+    private static ArchRule inboundAdaptersDoNotUseOutboundAdapters(String root) {
+        return noClasses().that(describe("are driving adapters", type -> isInModuleSubPackage(type, root, "adapter.in")))
+                .should().dependOnClassesThat(describe("are driven adapters",
+                        type -> isInModuleSubPackage(type, root, "adapter.out")))
+                .allowEmptyShould(true);
+    }
+
+    private static ArchRule outboundAdaptersDoNotUseInboundAdapters(String root) {
+        return noClasses().that(describe("are driven adapters", type -> isInModuleSubPackage(type, root, "adapter.out")))
+                .should().dependOnClassesThat(describe("are driving adapters",
+                        type -> isInModuleSubPackage(type, root, "adapter.in")))
+                .allowEmptyShould(true);
+    }
+
+    /** Errors cross layers translated: a driving adapter handles application exceptions, never JDBC ones. */
+    private static ArchRule drivingAdaptersImportNoInfrastructureExceptions(String root) {
+        return noClasses().that(describe("are driving adapters", type -> isInModuleSubPackage(type, root, "adapter.in")))
+                .should().dependOnClassesThat().resideInAnyPackage("org.springframework.dao..", "java.sql..", "javax.sql..")
                 .allowEmptyShould(true);
     }
 

@@ -43,4 +43,21 @@ class ArchitectureRulesCatchViolationsTests {
 
         assertThat(violations).anyMatch(detail -> detail.contains("Cycle detected"));
     }
+
+    @Test
+    void reportsInboundOutboundCouplingAndInfrastructureExceptionsInDrivingAdapters() {
+        var classes = new ClassFileImporter().importPackages(FIXTURES);
+
+        var violations = ArchitectureRules.forRoot(FIXTURES).stream()
+                .map((ArchRule rule) -> rule.evaluate(classes))
+                .flatMap(result -> result.getFailureReport().getDetails().stream())
+                .toList();
+
+        assertThat(violations)
+                .anyMatch(detail -> detail.contains("InboundUsingOutbound") && detail.contains("Row"))
+                .anyMatch(detail -> detail.contains("OutboundUsingInbound")
+                        && detail.contains("ControllerUsingDomain"))
+                .anyMatch(detail -> detail.contains("InboundCatchingInfrastructureException")
+                        && detail.contains("SQLException"));
+    }
 }
