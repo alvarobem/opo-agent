@@ -1,8 +1,9 @@
 package io.github.alvarobem.opoagent.rag.application.service;
 
+import io.github.alvarobem.opoagent.rag.application.port.in.CorpusUnavailableException;
 import io.github.alvarobem.opoagent.rag.application.query.LookupArticleQuery;
 import io.github.alvarobem.opoagent.rag.application.result.LookupArticleResult;
-import io.github.alvarobem.opoagent.rag.domain.ArticleReference;
+import io.github.alvarobem.opoagent.rag.domain.ArticleId;
 import io.github.alvarobem.opoagent.rag.domain.RetrievedFragment;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class LookupArticleServiceTests {
 
@@ -49,7 +51,7 @@ class LookupArticleServiceTests {
         service.lookup(new LookupArticleQuery("art. 122 de la 39/2015"));
 
         assertThat(calls).hasSize(1);
-        assertThat(calls.getFirst()).containsExactly(new ArticleReference("Ley 39/2015", "122"),
+        assertThat(calls.getFirst()).containsExactly(new ArticleId("Ley 39/2015", "122"),
                 LocalDate.of(2026, 12, 28));
     }
 
@@ -68,6 +70,17 @@ class LookupArticleServiceTests {
         assertThat(hit.versionDate()).isEqualTo(D2015);
         assertThat(hit.boeId()).isEqualTo("BOE-A-2015-10565");
         assertThat(hit.text()).isEqualTo("Artículo 122. Plazos.");
+    }
+
+    @Test
+    void theStoreFailureReachesTheCallerUntranslated() {
+        var failure = new CorpusUnavailableException("The corpus did not answer.", new RuntimeException("db down"));
+        var service = new LookupArticleService((reference, date) -> {
+            throw failure;
+        }, CLOCK);
+
+        assertThatThrownBy(() -> service.lookup(new LookupArticleQuery("art. 122 de la 39/2015")))
+                .isSameAs(failure);
     }
 
     @Test

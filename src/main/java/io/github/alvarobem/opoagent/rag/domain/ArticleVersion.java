@@ -65,6 +65,11 @@ public record ArticleVersion(
         return title.isEmpty() ? blockId : title;
     }
 
+    /** The article this version is a version of. */
+    public ArticleId id() {
+        return new ArticleId(normName(), article());
+    }
+
     /** Where this text comes from, as shown in a citation. */
     public String reference() {
         return normName() + " · " + (blockTitle.isBlank() ? blockId : blockTitle.strip());

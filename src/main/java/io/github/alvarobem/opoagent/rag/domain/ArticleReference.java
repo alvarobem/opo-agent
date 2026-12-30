@@ -8,15 +8,13 @@ import java.util.regex.Pattern;
 
 /**
  * A direct reference to one article of one norm, as a person writes it in a question: "art. 122 de la 39/2015".
- * {@code norm} is the short name the corpus stores ({@code Ley 39/2015}) and {@code article} what identifies the
- * article inside it ({@code 122}, {@code 30 bis}), both as {@link ArticleVersion#normName()} and
- * {@link ArticleVersion#article()} produce them.
+ * {@code id} names the article the way the corpus stores it, see {@link ArticleVersion#id()}.
  *
  * <p>{@link #find} recognises a reference only when it is unambiguous: exactly one article and exactly one norm in
  * the text. Anything else (no norm, two articles, "artículos 21 y 22") is not a reference and the question goes to the
  * search, because guessing would answer from the wrong article.
  */
-public record ArticleReference(String norm, String article) {
+public record ArticleReference(ArticleId id) {
 
     private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
             | Pattern.UNICODE_CHARACTER_CLASS;
@@ -43,9 +41,8 @@ public record ArticleReference(String norm, String article) {
     private static final Pattern ALIAS = Pattern.compile(
             "(?<!\\w)(lpac|lrjsp|ce|constituci[óo]n(?:\\s+espa[ñn]ola)?)(?!\\w)", FLAGS);
 
-    public ArticleReference {
-        norm = requireText(norm, "norm");
-        article = requireText(article, "article");
+    public ArticleReference(String norm, String article) {
+        this(new ArticleId(norm, article));
     }
 
     /** The one article of one norm that {@code text} names, or empty when it names none or is ambiguous. */
@@ -79,12 +76,5 @@ public record ArticleReference(String norm, String article) {
             case "lrjsp" -> "Ley 40/2015";
             default -> "Constitución Española";
         };
-    }
-
-    private static String requireText(String value, String name) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(name + " must not be blank");
-        }
-        return value.strip();
     }
 }

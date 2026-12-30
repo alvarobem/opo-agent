@@ -38,6 +38,13 @@ class ArticleVersionTests {
     }
 
     @Test
+    void theIdIsBuiltFromTheNormNameAndTheArticle() {
+        var title = "Ley 39/2015, de 1 de octubre, del Procedimiento.";
+
+        assertThat(version(title, "Art\u00edculo\u00a030 bis").id()).isEqualTo(new ArticleId("Ley 39/2015", "30 bis"));
+    }
+
+    @Test
     void aNonBreakingSpaceAfterArticuloIsStrippedLikeAnOrdinaryOne() {
         // The BOE writes "Artículo 30" with U+00A0 in the laws; the model replies with an ordinary space.
         assertThat(version("Ley 39/2015, de 1 de octubre.", "Art\u00edculo\u00a030").article()).isEqualTo("30");

@@ -33,7 +33,7 @@ class JdbcFullTextSearchAdapter implements FullTextSearchPort {
 
     @Override
     public List<RetrievedFragment> search(String text, int topK, LocalDate onDate) {
-        return jdbc.sql("""
+        return CorpusAccess.unavailableOnFailure(() -> jdbc.sql("""
                         SELECT f.norm_name, f.article, f.in_force_from, f.amending_norm_id, f.text, f.position,
                                ts_rank(f.search_vector, q.query) AS rank
                         FROM fragment f,
@@ -51,6 +51,6 @@ class JdbcFullTextSearchAdapter implements FullTextSearchPort {
                 .query((rs, i) -> new RetrievedFragment(rs.getString("norm_name"), rs.getString("article"),
                         rs.getObject("in_force_from", LocalDate.class), rs.getString("amending_norm_id"),
                         rs.getString("text"), rs.getInt("position"), rs.getDouble("rank")))
-                .list();
+                .list());
     }
 }

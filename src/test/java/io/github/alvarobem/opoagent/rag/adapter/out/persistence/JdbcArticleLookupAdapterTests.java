@@ -2,7 +2,7 @@ package io.github.alvarobem.opoagent.rag.adapter.out.persistence;
 
 import io.github.alvarobem.opoagent.rag.application.port.out.ArticleLookupPort;
 import io.github.alvarobem.opoagent.rag.application.port.out.FragmentStorePort;
-import io.github.alvarobem.opoagent.rag.domain.ArticleReference;
+import io.github.alvarobem.opoagent.rag.domain.ArticleId;
 import io.github.alvarobem.opoagent.rag.domain.ArticleVersion;
 import io.github.alvarobem.opoagent.rag.domain.Fragment;
 import io.github.alvarobem.opoagent.rag.domain.RetrievedFragment;
@@ -29,7 +29,7 @@ class JdbcArticleLookupAdapterTests {
     private static final LocalDate D2015 = LocalDate.of(2015, 10, 2);
     private static final LocalDate D2020 = LocalDate.of(2020, 1, 1);
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 28);
-    private static final ArticleReference LPAC_122 = new ArticleReference("Ley 39/2015", "122");
+    private static final ArticleId LPAC_122 = new ArticleId("Ley 39/2015", "122");
 
     @Autowired
     FragmentStorePort store;
@@ -79,8 +79,8 @@ class JdbcArticleLookupAdapterTests {
         index("Ley 39/2015, de 1 de octubre.", "a30bis", "Artículo 30 bis", "h2", Optional.of(D2015),
                 Optional.empty(), "Artículo 30 bis.");
 
-        var bis = lookup.find(new ArticleReference("Ley 39/2015", "30 bis"), TODAY);
-        var plain = lookup.find(new ArticleReference("Ley 39/2015", "30"), TODAY);
+        var bis = lookup.find(new ArticleId("Ley 39/2015", "30 bis"), TODAY);
+        var plain = lookup.find(new ArticleId("Ley 39/2015", "30"), TODAY);
 
         assertThat(bis).extracting(RetrievedFragment::text).containsExactly("Artículo 30 bis.");
         assertThat(plain).extracting(RetrievedFragment::text).containsExactly("Artículo 30.");
@@ -91,7 +91,7 @@ class JdbcArticleLookupAdapterTests {
         index("Ley 39/2015, de 1 de octubre.", "a30bis", "Artículo 30 bis", "h1", Optional.of(D2015),
                 Optional.empty(), "Artículo 30 bis.");
 
-        assertThat(lookup.find(new ArticleReference("LEY 39/2015", "30 BIS"), TODAY)).hasSize(1);
+        assertThat(lookup.find(new ArticleId("LEY 39/2015", "30 BIS"), TODAY)).hasSize(1);
     }
 
     @Test
@@ -131,8 +131,8 @@ class JdbcArticleLookupAdapterTests {
         index("Ley 39/2015, de 1 de octubre.", "a122", "Artículo 122", "h1", Optional.of(D2015), Optional.empty(),
                 "Artículo 122.");
 
-        assertThat(lookup.find(new ArticleReference("%", "%"), TODAY)).isEmpty();
-        assertThat(lookup.find(new ArticleReference("Ley 39/2015", "122' OR '1'='1"), TODAY)).isEmpty();
+        assertThat(lookup.find(new ArticleId("%", "%"), TODAY)).isEmpty();
+        assertThat(lookup.find(new ArticleId("Ley 39/2015", "122' OR '1'='1"), TODAY)).isEmpty();
     }
 
     private void index(String normTitle, String blockId, String blockTitle, String hash, Optional<LocalDate> from,

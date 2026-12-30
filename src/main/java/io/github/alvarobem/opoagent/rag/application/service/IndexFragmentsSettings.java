@@ -1,9 +1,9 @@
-package io.github.alvarobem.opoagent.rag.application.command;
+package io.github.alvarobem.opoagent.rag.application.service;
 
 /** {@code maxChars} is the size limit of a fragment, see {@code ArticleText#split}. */
-public record IndexFragmentsCommand(int maxChars) {
+public record IndexFragmentsSettings(int maxChars) {
 
-    public IndexFragmentsCommand {
+    public IndexFragmentsSettings {
         if (maxChars <= 0) {
             throw new IllegalArgumentException("maxChars must be positive");
         }

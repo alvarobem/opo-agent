@@ -28,6 +28,12 @@ class ArticleReferenceTests {
     }
 
     @Test
+    void aReferenceIsTheIdOfTheArticleItNames() {
+        assertThat(ArticleReference.find("art. 30 bis LPAC").orElseThrow().id())
+                .isEqualTo(new ArticleId("Ley 39/2015", "30 bis"));
+    }
+
+    @Test
     void theSameNormOrArticleMentionedTwiceIsStillOneReference() {
         assertThat(ArticleReference.find("el artículo 122 (art. 122) de la LPAC, la Ley 39/2015"))
                 .contains(ref("Ley 39/2015", "122"));
