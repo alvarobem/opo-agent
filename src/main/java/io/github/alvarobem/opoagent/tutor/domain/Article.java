@@ -29,8 +29,8 @@ public record Article(ArticleSource source, String text) {
 
     /**
      * Turns the fragments the tools returned during a research run into the articles the answer is checked against.
-     * The fragments of one article are assembled into a single {@link Article}, so each article is checked once and
-     * not as several unrelated pieces.
+     * The fragments of one article version (same {@link ArticleSource}) are assembled into a single {@link Article}, so each article is checked once and
+     * not as several unrelated pieces. Two versions of one article never merge into one text.
      *
      * <ul>
      *   <li>Articles keep the order in which their first fragment arrived.</li>
@@ -41,9 +41,9 @@ public record Article(ArticleSource source, String text) {
      * </ul>
      */
     public static List<Article> assemble(List<ArticleFragment> fragments) {
-        Map<ArticleRef, Map<Integer, ArticleFragment>> byArticle = new LinkedHashMap<>();
+        Map<ArticleSource, Map<Integer, ArticleFragment>> byArticle = new LinkedHashMap<>();
         for (ArticleFragment fragment : fragments) {
-            byArticle.computeIfAbsent(fragment.source().ref(), k -> new LinkedHashMap<>())
+            byArticle.computeIfAbsent(fragment.source(), k -> new LinkedHashMap<>())
                     .putIfAbsent(fragment.position(), fragment);
         }
         return byArticle.values().stream()
@@ -59,7 +59,6 @@ public record Article(ArticleSource source, String text) {
             boolean consecutive = ordered.get(i).position() == ordered.get(i - 1).position() + 1;
             text.append(consecutive ? "\n" : "\n" + OMISSION + "\n").append(ordered.get(i).text());
         }
-        // The source is the one of the first fragment that arrived, as before.
-        return new Article(fragments.getFirst().source(), text.toString());
+        return new Article(ordered.getFirst().source(), text.toString());
     }
 }

@@ -7,6 +7,7 @@ import io.github.alvarobem.opoagent.tutor.domain.ArticleRef;
 import io.github.alvarobem.opoagent.tutor.domain.ArticleSource;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -20,7 +21,8 @@ public final class ConsultedFragments {
 
     private static final String CONTEXT_KEY = "consultedFragments";
 
-    private final List<ArticleFragment> fragments = new ArrayList<>();
+    /** Tool calls may run in parallel; every access goes through the list's own lock. */
+    private final List<ArticleFragment> fragments = Collections.synchronizedList(new ArrayList<>());
 
     /** The tool context entries that give the tools this collector. */
     public Map<String, Object> toContext() {
@@ -47,6 +49,10 @@ public final class ConsultedFragments {
 
     /** The articles the model was given in this run, each assembled from its fragments. */
     public List<Article> articles() {
-        return Article.assemble(fragments);
+        List<ArticleFragment> snapshot;
+        synchronized (fragments) {
+            snapshot = List.copyOf(fragments);
+        }
+        return Article.assemble(snapshot);
     }
 }

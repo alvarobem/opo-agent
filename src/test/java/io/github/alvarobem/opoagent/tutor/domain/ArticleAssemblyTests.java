@@ -71,4 +71,15 @@ class ArticleAssemblyTests {
     void nothingReturnedIsAnEmptyList() {
         assertThat(Article.assemble(List.of())).isEmpty();
     }
+
+    @Test
+    void twoVersionsOfTheSameArticleAreTwoArticlesNeverOneMergedText() {
+        var v2023 = new ArticleSource(new ArticleRef("Ley 39/2015", "30"), LocalDate.of(2023, 1, 1), "BOE-A-2023-1");
+
+        var articles = Article.assemble(List.of(
+                fragment("30", 0, "old text"),
+                new ArticleFragment(v2023, 0, "new text")));
+
+        assertThat(articles).containsExactly(article("30", "old text"), new Article(v2023, "new text"));
+    }
 }

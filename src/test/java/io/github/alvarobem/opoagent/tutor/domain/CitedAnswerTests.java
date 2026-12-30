@@ -48,4 +48,17 @@ class CitedAnswerTests {
         assertThat(answer.citations()).containsExactly(
                 new ArticleSource(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2015-10565"));
     }
+
+    @Test
+    void citesEveryVersionOfACitedArticleThatTheModelWasGiven() {
+        var old = new ArticleSource(ART_21, LocalDate.of(2015, 10, 2), "BOE-A-2015-10565");
+        var current = new ArticleSource(ART_21, LocalDate.of(2023, 1, 1), "BOE-A-2023-1");
+        var given = List.of(new Article(old, "old"), new Article(current, "new"), new Article(old, "again"));
+
+        var answer = CitedAnswer.from(new ModelAnswer("x", List.of(ART_21)), given);
+
+        assertThat(answer.citations()).containsExactly(old, current);
+        assertThat(new ModelAnswer("x", List.of(ART_21)).decide(given)).isEqualTo(
+                new AnswerOutcome.Cited(answer));
+    }
 }

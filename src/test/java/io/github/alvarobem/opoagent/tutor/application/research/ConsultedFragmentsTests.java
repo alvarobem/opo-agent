@@ -44,4 +44,34 @@ class ConsultedFragmentsTests {
     void aToolContextWithoutCollectorIsAnError() {
         assertThatThrownBy(() -> ConsultedFragments.from(Map.of())).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void concurrentAddsLoseNothing() throws Exception {
+        var consulted = new ConsultedFragments();
+        int threads = 8;
+        int perThread = 100;
+        try (var executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            var start = new java.util.concurrent.CountDownLatch(1);
+            var futures = new java.util.ArrayList<java.util.concurrent.Future<?>>();
+            for (int t = 0; t < threads; t++) {
+                int thread = t;
+                futures.add(executor.submit(() -> {
+                    start.await();
+                    for (int i = 0; i < perThread; i++) {
+                        consulted.add(List.of(hit("A" + thread, i, "t")));
+                    }
+                    return null;
+                }));
+            }
+            start.countDown();
+            for (var future : futures) {
+                future.get();
+            }
+        }
+
+        // Every (article, position) pair is distinct, so assembled text has one line per added fragment.
+        long lines = consulted.articles().stream().mapToLong(a -> a.text().lines().count()).sum();
+        assertThat(consulted.articles()).hasSize(threads);
+        assertThat(lines).isEqualTo((long) threads * perThread);
+    }
 }
