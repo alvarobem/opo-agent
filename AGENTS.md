@@ -129,7 +129,7 @@ Design rules:
 
 - Records for values and DTOs, sealed interfaces for closed sets, pattern-matching `switch`.
 - Virtual threads for blocking I/O. No reactive stack unless an API forces it.
-- Constructor injection only. Constructors are generated with Lombok `@RequiredArgsConstructor` in `application` and `adapter` classes; never in `domain` (records and compact constructors enforce the invariants). Put `@Value` on the field (`lombok.config` copies it to the constructor).
+- Constructor injection only. Constructors are generated with Lombok `@RequiredArgsConstructor` in `application` and `adapter` classes; never in `domain` (records and compact constructors enforce the invariants). In `adapter` classes put `@Value` on the field (`lombok.config` copies it to the constructor). `application` allows no `@Value`: a service that needs a configured value takes a small settings record that a `@Bean` in `config/` builds from the property.
 - No preview features without asking.
 
 ## Naming and language
